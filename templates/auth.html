@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — LifeLine AI</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="shortcut icon" href="/static/favicon.svg">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/ui.js"></script>
+</head>
+
+<body>
+  <div class="auth-shell">
+    <!-- Left Showcase Panel -->
+    <aside class="auth-aside">
+      <a href="/" class="brand" style="color: #ffffff;">
+        <span class="brand-mark"><i class="fas fa-dna"></i></span>
+        <span>LifeLine<span style="color: #5eead4;"> AI</span></span>
+      </a>
+
+      <div>
+        <h1>Private, explainable health screening workspace.</h1>
+        <p>
+          Create a local account stored securely in the application database (SQLite or MySQL 9.4)
+          to keep your predictions, uploaded reports, and AI chat sessions isolated to your profile.
+        </p>
+
+        <div class="auth-feature-list">
+          <div class="auth-feature">
+            <i class="fas fa-lock"></i>
+            <span>Salted <code class="mono">scrypt</code> password hashing &amp; <code class="mono">HttpOnly</code> DB sessions</span>
+          </div>
+          <div class="auth-feature">
+            <i class="fas fa-chart-column"></i>
+            <span>Exact TreeSHAP feature contributions on every prediction</span>
+          </div>
+          <div class="auth-feature">
+            <i class="fas fa-file-pdf"></i>
+            <span>PDF/CSV report parsing, history tracking &amp; ReportLab export</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size: 12.5px; color: rgba(241, 245, 249, 0.7);">
+        Educational screening tool only · Not a medical diagnosis.
+      </div>
+    </aside>
+
+    <!-- Right Auth Form Panel -->
+    <main class="auth-main">
+      <div class="auth-top-controls">
+        <a href="/" class="btn btn-ghost btn-sm">
+          <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+        <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Toggle theme">
+          <i class="fas fa-sun icon-sun"></i>
+          <i class="fas fa-moon icon-moon"></i>
+        </button>
+      </div>
+
+      <div class="auth-card">
+        <div style="text-align: center; margin-bottom: 22px;">
+          <div class="brand" style="justify-content: center; margin-bottom: 8px;">
+            <span class="brand-mark"><i class="fas fa-dna"></i></span>
+            <span>LifeLine<span class="brand-accent"> AI</span></span>
+          </div>
+          <p id="authHeadingSub" style="font-size: 13.5px; color: var(--text-muted);">
+            Sign in to access your private screening history
+          </p>
+        </div>
+
+        <div class="segmented" role="tablist">
+          <button type="button" class="segmented-btn active" id="tabLogin" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="segmented-btn" id="tabRegister" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" novalidate style="display: grid; gap: 16px;">
+          <div class="field">
+            <label class="field-label" for="loginEmail">Email Address</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope input-icon-left"></i>
+              <input class="input has-left" type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="loginPassword">Password</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock input-icon-left"></i>
+              <input class="input has-left has-right" type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" class="input-action-right" data-toggle-pw="loginPassword" aria-label="Toggle password">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <label class="check-row">
+              <input type="checkbox" id="rememberMe" checked>
+              <span>Keep me signed in (30 days)</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="loginSubmit">
+            <span class="btn-label">Sign In</span>
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" novalidate class="hidden" style="display: grid; gap: 15px;">
+          <div class="field">
+            <label class="field-label" for="regUsername">Username</label>
+            <div class="input-wrap">
+              <i class="fas fa-user input-icon-left"></i>
+              <input class="input has-left" type="text" id="regUsername" placeholder="Choose a username (min 3 chars)" autocomplete="username" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="regEmail">Email Address</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope input-icon-left"></i>
+              <input class="input has-left" type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="regPassword">Password</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock input-icon-left"></i>
+              <input class="input has-left has-right" type="password" id="regPassword" placeholder="At least 6 characters" autocomplete="new-password" required>
+              <button type="button" class="input-action-right" data-toggle-pw="regPassword" aria-label="Toggle password">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <div class="strength-meter">
+              <div class="strength-track"><div class="strength-fill" id="regStrengthBar"></div></div>
+              <span id="regStrengthText" style="font-size: 11.5px; color: var(--text-muted); min-width: 48px; text-align: right;"></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="regConfirm">Confirm Password</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock input-icon-left"></i>
+              <input class="input has-left has-right" type="password" id="regConfirm" placeholder="Repeat password" autocomplete="new-password" required>
+              <button type="button" class="input-action-right" data-toggle-pw="regConfirm" aria-label="Toggle password">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="registerSubmit">
+            <span class="btn-label">Create Account</span>
+          </button>
+        </form>
+
+        <div class="callout callout-info" style="margin-top: 20px;">
+          <i class="fas fa-circle-info"></i>
+          <span>Want to explore first? <a href="/dashboard" style="font-weight: 700; text-decoration: underline;">Continue to Dashboard</a> in guest demo mode.</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const headingSub = document.getElementById('authHeadingSub');
+
+    function setMode(mode) {
+      const isReg = mode === 'register';
+      tabLogin.classList.toggle('active', !isReg);
+      tabRegister.classList.toggle('active', isReg);
+      tabLogin.setAttribute('aria-selected', String(!isReg));
+      tabRegister.setAttribute('aria-selected', String(isReg));
+      loginForm.classList.toggle('hidden', isReg);
+      registerForm.classList.toggle('hidden', !isReg);
+      headingSub.textContent = isReg
+        ? 'Create an account to save private assessments & reports'
+        : 'Sign in to access your private screening history';
+    }
+
+    tabLogin.addEventListener('click', () => setMode('login'));
+    tabRegister.addEventListener('click', () => setMode('register'));
+    if (window.location.hash === '#register') setMode('register');
+
+    // Password visibility toggle
+    document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.getAttribute('data-toggle-pw'));
+        const icon = btn.querySelector('i');
+        if (!input) return;
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        icon.className = showing ? 'fas fa-eye' : 'fas fa-eye-slash';
+      });
+    });
+
+    // Password strength indicator
+    document.getElementById('regPassword').addEventListener('input', (e) => {
+      const v = e.target.value;
+      const bar = document.getElementById('regStrengthBar');
+      const txt = document.getElementById('regStrengthText');
+      if (!v) {
+        bar.className = 'strength-fill';
+        txt.textContent = '';
+        return;
+      }
+      let score = 0;
+      if (v.length >= 6) score++;
+      if (v.length >= 10) score++;
+      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+      if (/\d/.test(v) || /[^A-Za-z0-9]/.test(v)) score++;
+      const map = { 1: ['weak', 'Weak'], 2: ['fair', 'Fair'], 3: ['good', 'Good'], 4: ['strong', 'Strong'] };
+      const [cls, label] = map[Math.max(1, score)];
+      bar.className = `strength-fill ${cls}`;
+      txt.textContent = label;
+    });
+
+    function setBtnBusy(btn, busy, idleText) {
+      btn.disabled = busy;
+      btn.innerHTML = busy
+        ? '<span class="spinner"></span><span>Please wait...</span>'
+        : `<span class="btn-label">${idleText}</span>`;
+    }
+
+    // Redirect if already signed in
+    window.LifeLineUI.fetchSession().then((s) => {
+      if (s.authenticated) window.location.href = '/dashboard';
+    });
+
+    // Login handler
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const remember_me = document.getElementById('rememberMe').checked;
+      const btn = document.getElementById('loginSubmit');
+
+      if (!email || !password) {
+        window.LifeLineUI.showToast('Please enter both email and password.', 'error');
+        return;
+      }
+
+      setBtnBusy(btn, true, 'Sign In');
+      try {
+        const res = await fetch('/api/v1/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, password, remember_me }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          window.LifeLineUI.showToast(data.detail || 'Invalid email or password.', 'error');
+          setBtnBusy(btn, false, 'Sign In');
+          return;
+        }
+        window.LifeLineUI.showToast('Signed in! Redirecting to dashboard...', 'success');
+        setTimeout(() => { window.location.href = '/dashboard'; }, 550);
+      } catch {
+        window.LifeLineUI.showToast('Network error. Please try again.', 'error');
+        setBtnBusy(btn, false, 'Sign In');
+      }
+    });
+
+    // Register handler
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirm').value;
+      const btn = document.getElementById('registerSubmit');
+
+      if (username.length < 3) {
+        window.LifeLineUI.showToast('Username must be at least 3 characters.', 'error');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        window.LifeLineUI.showToast('Please enter a valid email address.', 'error');
+        return;
+      }
+      if (password.length < 6) {
+        window.LifeLineUI.showToast('Password must be at least 6 characters.', 'error');
+        return;
+      }
+      if (password !== confirm) {
+        window.LifeLineUI.showToast('Passwords do not match.', 'error');
+        return;
+      }
+
+      setBtnBusy(btn, true, 'Create Account');
+      try {
+        const res = await fetch('/api/v1/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ username, email, password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          window.LifeLineUI.showToast(data.detail || 'Could not create account.', 'error');
+          setBtnBusy(btn, false, 'Create Account');
+          return;
+        }
+        window.LifeLineUI.showToast('Account created! Please sign in to continue.', 'success');
+        document.getElementById('loginEmail').value = email;
+        document.getElementById('loginPassword').value = '';
+        registerForm.reset();
+        document.getElementById('regStrengthBar').className = 'strength-fill';
+        document.getElementById('regStrengthText').textContent = '';
+        setBtnBusy(btn, false, 'Create Account');
+        setMode('login');
+        document.getElementById('loginPassword').focus();
+      } catch {
+        window.LifeLineUI.showToast('Network error. Please try again.', 'error');
+        setBtnBusy(btn, false, 'Create Account');
+      }
+    });
+  </script>
+</body>
+
+</html>

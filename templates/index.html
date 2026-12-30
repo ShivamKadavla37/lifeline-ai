@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — LifeLine AI</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="shortcut icon" href="/static/favicon.svg">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="/static/ui.js"></script>
+</head>
+
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
+      <div class="sidebar-brand">
+        <a href="/" class="brand">
+          <span class="brand-mark"><i class="fas fa-dna"></i></span>
+          <span>LifeLine<span class="brand-accent"> AI</span></span>
+        </a>
+        <button type="button" class="icon-btn mobile-menu-btn" id="sidebarCloseBtn" aria-label="Close sidebar">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-scroll">
+        <div class="nav-group">
+          <div class="nav-group-title">Risk Screening</div>
+          <ul class="nav-list">
+            <li class="nav-item active" data-section="alzheimers">
+              <a href="#alzheimers"><i class="fas fa-brain"></i><span>Alzheimer’s</span></a>
+            </li>
+            <li class="nav-item" data-section="diabetes">
+              <a href="#diabetes"><i class="fas fa-droplet"></i><span>Diabetes</span></a>
+            </li>
+            <li class="nav-item" data-section="cancer">
+              <a href="#cancer"><i class="fas fa-microscope"></i><span>Cancer</span></a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Data &amp; Insights</div>
+          <ul class="nav-list">
+            <li class="nav-item" data-section="analytics">
+              <a href="#analytics"><i class="fas fa-chart-line"></i><span>Health Analytics</span></a>
+            </li>
+            <li class="nav-item" data-section="history">
+              <a href="#history"><i class="fas fa-clock-rotate-left"></i><span>Analysis History</span></a>
+            </li>
+            <li class="nav-item" data-section="reports">
+              <a href="#reports"><i class="fas fa-file-medical"></i><span>Saved Reports</span></a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Tools</div>
+          <ul class="nav-list">
+            <li class="nav-item" data-section="upload">
+              <a href="#upload"><i class="fas fa-cloud-arrow-up"></i><span>Upload Report</span></a>
+            </li>
+            <li class="nav-item" data-section="compare">
+              <a href="#compare"><i class="fas fa-code-compare"></i><span>Compare Results</span></a>
+            </li>
+            <li class="nav-item" data-section="export">
+              <a href="#export"><i class="fas fa-file-export"></i><span>Export Data</span></a>
+            </li>
+            <li class="nav-item">
+              <a href="/chat"><i class="fas fa-robot"></i><span>MediAssist AI Chat</span></a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Account</div>
+          <ul class="nav-list">
+            <li class="nav-item" data-section="profile">
+              <a href="#profile"><i class="fas fa-user"></i><span>Profile</span></a>
+            </li>
+            <li class="nav-item">
+              <a href="/setting"><i class="fas fa-gear"></i><span>Settings</span></a>
+            </li>
+            <li class="nav-item danger">
+              <button type="button" id="sidebarAuthAction">
+                <i class="fas fa-right-to-bracket" id="sidebarAuthIcon"></i>
+                <span id="sidebarAuthLabel">Sign In</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <span class="avatar" id="sidebarAvatar">G</span>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" id="sidebarUserName">Guest</div>
+            <div class="sidebar-user-sub" id="sidebarUserSub">Local demo session</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="app-main">
+      <!-- Sticky Topbar -->
+      <header class="app-topbar">
+        <div class="app-topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="sidebarOpenBtn" aria-label="Open navigation">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div class="page-heading">
+            <h1 id="pageTitle">Alzheimer’s Risk Screening</h1>
+            <p id="pageDescription">Screen cognitive and genetic factors with XGBoost + TreeSHAP</p>
+          </div>
+        </div>
+
+        <div class="app-topbar-right">
+          <span class="badge badge-success hide-mobile" id="topbarHealthPill">
+            <span class="status-dot"></span> Models Ready
+          </span>
+          <span class="badge mono hide-mobile" id="topbarDbPill">SQLite</span>
+          <a href="/chat" class="btn btn-secondary btn-sm hide-mobile">
+            <i class="fas fa-comment-medical"></i> AI Chat
+          </a>
+          <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Toggle theme">
+            <i class="fas fa-sun icon-sun"></i>
+            <i class="fas fa-moon icon-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <main class="app-content">
+        <!-- ===================== ALZHEIMER'S ===================== -->
+        <section class="content-section active" id="alzheimers">
+          <div class="screening-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i class="fas fa-brain" style="color: var(--info);"></i> Patient Screening Inputs</div>
+                  <div class="card-subtitle">Compact 4-feature Alzheimer’s risk questionnaire</div>
+                </div>
+                <span class="badge badge-info">XGBoost</span>
+              </div>
+              <div class="card-body">
+                <form action="/predict-alzheimers" method="post" style="display: grid; gap: 18px;">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label class="field-label" for="AgeAlz">
+                        <span>Age</span>
+                        <span class="field-hint">Trained: 50–94</span>
+                      </label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" id="AgeAlz" name="Age" min="1" max="120" value="68" required>
+                        <span class="input-unit">yrs</span>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="Cognitive_Test_Score">
+                        <span>Cognitive Test Score</span>
+                        <span class="field-hint">Range: 30–99</span>
+                      </label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" id="Cognitive_Test_Score" name="Cognitive_Test_Score" min="0" max="100" value="64" required>
+                        <span class="input-unit">pts</span>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="Family_History_of_Alzheimer_s">Family History of Alzheimer’s</label>
+                      <select class="select" id="Family_History_of_Alzheimer_s" name="Family_History_of_Alzheimer_s" required>
+                        <option value="">Select history</option>
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="Genetic_Risk_Factor_APOE_ε4_allele">APOE-ε4 Genetic Allele</label>
+                      <select class="select" id="Genetic_Risk_Factor_APOE_ε4_allele" name="Genetic_Risk_Factor_APOE_ε4_allele" required>
+                        <option value="">Select allele status</option>
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="callout callout-warning">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <span>Educational risk estimate only — does not replace formal cognitive testing or neurological evaluation.</span>
+                  </div>
+
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;">
+                    <button type="reset" class="btn btn-secondary">Reset</button>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                      <i class="fas fa-wand-magic-sparkles"></i> Run Alzheimer’s Assessment
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <aside class="side-stack" id="intel-alzheimers">
+              <div class="card card-pad">
+                <div class="card-title" style="margin-bottom: 12px;"><i class="fas fa-gauge-high" style="color: var(--accent);"></i> Model Performance</div>
+                <div class="mini-metrics" id="metrics-alzheimers"></div>
+              </div>
+              <div class="card card-pad">
+                <div class="card-title" style="margin-bottom: 12px;"><i class="fas fa-ranking-star" style="color: var(--info);"></i> Feature Importance</div>
+                <div id="imp-alzheimers"></div>
+              </div>
+              <div class="card card-pad">
+                <div class="card-title" style="margin-bottom: 6px;"><i class="fas fa-database" style="color: var(--text-muted);"></i> Dataset Note</div>
+                <p id="note-alzheimers" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.55;">Loading model metadata...</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ===================== DIABETES ===================== -->
+        <section class="content-section" id="diabetes">
+          <div class="screening-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i class="fas fa-droplet" style="color: var(--warning-solid);"></i> Patient Screening Inputs</div>
+                  <div class="card-subtitle">Metabolic screening with automatic BMI &amp; WHO classification</div>
+                </div>
+                <span class="badge badge-warning">XGBoost</span>
+              </div>
+              <div class="card-body">
+                <form action="/predict-diabetes" method="post" oninput="calculateBMIDiabetes()" style="display: grid; gap: 18px;">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label class="field-label" for="AgeDiabetes">Age</label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" name="Age" id="AgeDiabetes" min="1" max="120" value="42" required>
+                        <span class="input-unit">yrs</span>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="Glucose">
+                        <span>Fasting Blood Glucose</span>
+                        <span class="field-hint">Normal: 70–99</span>
+                      </label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" name="Glucose" id="Glucose" min="20" max="600" step="0.1" value="110" required>
+                        <span class="input-unit">mg/dL</span>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="HeightDiabetes">Height</label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" id="HeightDiabetes" name="height" min="80" max="250" step="0.1" placeholder="170">
+                        <span class="input-unit">cm</span>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="WeightDiabetes">Weight</label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" id="WeightDiabetes" name="weight" min="20" max="350" step="0.1" placeholder="68">
+                        <span class="input-unit">kg</span>
+                      </div>
+                    </div>
+
+                    <div class="field col-span-2">
+                      <label class="field-label" for="BMIDiabetes">Computed BMI</label>
+                      <div class="bmi-preview">
+                        <div style="display: flex; align-items: baseline; gap: 10px;">
+                          <span class="bmi-value" id="bmiDiabDisplay">—</span>
+                          <span style="font-size: 12px; color: var(--text-muted);">kg/m²</span>
+                        </div>
+                        <span class="badge" id="bmiDiabBadge">Enter height &amp; weight</span>
+                      </div>
+                      <input type="hidden" name="BMI" id="BMIDiabetes">
+                    </div>
+
+                    <div class="field col-span-2">
+                      <label class="field-label" for="DiabetesPedigreeFunction">Family History (Diabetes Pedigree Proxy)</label>
+                      <select class="select" name="DiabetesPedigreeFunction" id="DiabetesPedigreeFunction" required>
+                        <option value="">Select family history</option>
+                        <option value="0.2">No known family history (DPF ≈ 0.2)</option>
+                        <option value="0.5">One parent or sibling (DPF ≈ 0.5)</option>
+                        <option value="0.8">Both parents or close relatives (DPF ≈ 0.8)</option>
+                        <option value="1.2">Strong multi-generational history (DPF ≈ 1.2)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="callout callout-info">
+                    <i class="fas fa-circle-info"></i>
+                    <span>Note: You can also auto-fill these values from a PDF, TXT, or CSV lab report inside <a href="#upload" onclick="activateSection('upload'); history.replaceState(null, '', '#upload'); return false;" style="font-weight: 700; text-decoration: underline;">Upload Report</a>.</span>
+                  </div>
+
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;">
+                    <button type="reset" class="btn btn-secondary" onclick="setTimeout(calculateBMIDiabetes, 0)">Reset</button>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                      <i class="fas fa-wand-magic-sparkles"></i> Run Diabetes Assessment
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <aside class="side-stack">
+              <div class="card card-pad">
+                <div class="card-title" style="margin-bottom: 12px;"><i class="fas fa-gauge-high" style="color: var(--accent);"></i> Model Performance</div>
+                <div class="mini-metrics" id="metrics-diabetes"></div>
+              </div>
+              <div class="card card-pad">
+                <div class="card-title" style="margin-bottom: 12px;"><i class="fas fa-ranking-star" style="color: var(--warning-solid);"></i> Feature Importance</div>
+                <div id="imp-diabetes"></div>
+              </div>
+              <div class="card card-pad">
+                <div class="card-title" style="margin-bottom: 6px;"><i class="fas fa-database" style="color: var(--text-muted);"></i> Dataset Note</div>
+                <p id="note-diabetes" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.55;">Loading model metadata...</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ===================== CANCER ===================== -->
+        <section class="content-section" id="cancer">
+          <div class="screening-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i class="fas fa-microscope" style="color: var(--danger);"></i> Patient Screening Inputs</div>
+                  <div class="card-subtitle">8 lifestyle, demographic, and genetic risk factors</div>
+                </div>
+                <span class="badge badge-danger">XGBoost</span>
+              </div>
+              <div class="card-body">
+                <form action="/predict-cancer" method="post" id="cancerForm" oninput="calculateBMICancer()" style="display: grid; gap: 18px;">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label class="field-label" for="AgeCancer">Age</label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" step="1" min="1" max="120" name="Age" id="AgeCancer" value="48" required>
+                        <span class="input-unit">yrs</span>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="GenderCancer">Gender</label>
+                      <select class="select" name="Gender" id="GenderCancer" required>
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="HeightCancer">Height</label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" step="0.1" min="80" max="250" name="Height" id="HeightCancer" placeholder="172" required>
+                        <span class="input-unit">cm</span>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="WeightCancer">Weight</label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" step="0.1" min="20" max="350" name="Weight" id="WeightCancer" placeholder="72" required>
+                        <span class="input-unit">kg</span>
+                      </div>
+                    </div>
+
+                    <div class="field col-span-2">
+                      <label class="field-label">Computed BMI</label>
+                      <div class="bmi-preview">
+                        <div style="display: flex; align-items: baseline; gap: 10px;">
+                          <span class="bmi-value" id="bmiCancerDisplay">—</span>
+                          <span style="font-size: 12px; color: var(--text-muted);">kg/m²</span>
+                        </div>
+                        <span class="badge" id="bmiCancerBadge">Enter height &amp; weight</span>
+                      </div>
+                      <input type="hidden" name="BMI" id="BMICancer">
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="SmokingCancer">Smoking Status</label>
+                      <select class="select" name="Smoking" id="SmokingCancer" required>
+                        <option value="">Select smoking status</option>
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="GeneticRiskCancer">Genetic Risk Level</label>
+                      <select class="select" name="GeneticRisk" id="GeneticRiskCancer" required>
+                        <option value="">Select genetic risk</option>
+                        <option value="None">None</option>
+                        <option value="Low">Low</option>
+                        <option value="High">High</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="ActivityCancer">Physical Activity</label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" step="0.1" min="0" max="168" name="PhysicalActivity" id="ActivityCancer" placeholder="4.0" required>
+                        <span class="input-unit">hrs/wk</span>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="AlcoholCancer">Alcohol Intake</label>
+                      <div class="input-wrap">
+                        <input class="input has-unit" type="number" step="0.1" min="0" max="200" name="AlcoholIntake" id="AlcoholCancer" placeholder="1.0" required>
+                        <span class="input-unit">u/wk</span>
+                      </div>
+                    </div>
+
+                    <div class="field col-span-2">
+                      <label class="field-label" for="HistoryCancer">Personal Cancer History</label>
+                      <select class="select" name="CancerHistory" id="HistoryCancer" required>
+                        <option value="">Select cancer history</option>
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;">
+                    <button type="reset" class="btn btn-secondary" onclick="setTimeout(calculateBMICancer, 0)">Reset</button>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                      <i class="fas fa-wand-magic-sparkles"></i> Run Cancer Assessment
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <aside class="side-stack">
+              <div class="card card-pad">
+                <div class="card-title" style="margin-bottom: 12px;"><i class="fas fa-gauge-high" style="color: var(--accent);"></i> Model Performance</div>
+                <div class="mini-metrics" id="metrics-cancer"></div>
+              </div>
+              <div class="card card-pad">
+                <div class="card-title" style="margin-bottom: 12px;"><i class="fas fa-ranking-star" style="color: var(--danger);"></i> Feature Importance</div>
+                <div id="imp-cancer"></div>
+              </div>
+              <div class="card card-pad">
+                <div class="card-title" style="margin-bottom: 6px;"><i class="fas fa-database" style="color: var(--text-muted);"></i> Dataset Note</div>
+                <p id="note-cancer" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.55;">Loading model metadata...</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ===================== ANALYTICS ===================== -->
+        <section class="content-section" id="analytics">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Total Analyses</div>
+                <div class="kpi-value" id="kpiTotal">0</div>
+                <div class="kpi-sub">Saved to database</div>
+              </div>
+              <span class="kpi-icon" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);">
+                <i class="fas fa-clipboard-check"></i>
+              </span>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">High-Risk Results</div>
+                <div class="kpi-value" id="kpiHighRisk" style="color: var(--danger);">0</div>
+                <div class="kpi-sub">Probability ≥ 50%</div>
+              </div>
+              <span class="kpi-icon" style="background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);">
+                <i class="fas fa-triangle-exclamation"></i>
+              </span>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Average Risk Score</div>
+                <div class="kpi-value" id="kpiAvgProb">0.0%</div>
+                <div class="kpi-sub">Across active profile</div>
+              </div>
+              <span class="kpi-icon" style="background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning-solid);">
+                <i class="fas fa-gauge"></i>
+              </span>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Uploaded Reports</div>
+                <div class="kpi-value" id="kpiReports">0</div>
+                <div class="kpi-sub">PDF / TXT / CSV parsed</div>
+              </div>
+              <span class="kpi-icon" style="background: var(--info-soft); border-color: var(--info-border); color: var(--info);">
+                <i class="fas fa-file-medical"></i>
+              </span>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Risk Probability Trend</div>
+                  <div class="card-subtitle">Most recent 20 saved assessments</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="trendChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Assessments by Condition</div>
+                  <div class="card-subtitle">Distribution across screening modules</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="diseaseChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Held-Out Model Benchmarks</div>
+                  <div class="card-subtitle">ROC-AUC, F1, and Recall (20% stratified test split)</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="benchmarkChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Test Confusion Matrix</div>
+                  <div class="card-subtitle">Threshold = 0.50 on held-out split</div>
+                </div>
+                <select class="select" id="cmDiseaseSelect" style="width: 148px; height: 34px; font-size: 12.5px;">
+                  <option value="cancer">Cancer</option>
+                  <option value="diabetes">Diabetes</option>
+                  <option value="alzheimers">Alzheimer’s</option>
+                </select>
+              </div>
+              <div class="card-body">
+                <div class="cm-grid" id="confusionMatrixGrid"></div>
+                <p id="cmSummaryText" style="font-size: 12px; color: var(--text-muted); margin-top: 14px; text-align: center;"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== HISTORY ===================== -->
+        <section class="content-section" id="history">
+          <div class="card">
+            <div class="card-header" style="flex-wrap: wrap;">
+              <div>
+                <div class="card-title">Saved Analysis History</div>
+                <div class="card-subtitle">Scoped privately to the active account or guest session</div>
+              </div>
+              <div class="toolbar">
+                <div class="filter-pills" id="historyPills">
+                  <button type="button" class="filter-pill active" data-disease="">All</button>
+                  <button type="button" class="filter-pill" data-disease="alzheimers">Alzheimer’s</button>
+                  <button type="button" class="filter-pill" data-disease="diabetes">Diabetes</button>
+                  <button type="button" class="filter-pill" data-disease="cancer">Cancer</button>
+                </div>
+                <div class="input-wrap" style="width: 210px;">
+                  <i class="fas fa-search input-icon-left" style="font-size: 12px;"></i>
+                  <input class="input has-left" id="historySearch" placeholder="Search result or ID..." style="height: 32px; font-size: 12.5px;">
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadHistory()">
+                  <i class="fas fa-rotate"></i> Refresh
+                </button>
+              </div>
+            </div>
+            <div id="historyTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- ===================== SAVED REPORTS ===================== -->
+        <section class="content-section" id="reports">
+          <div class="card">
+            <div class="card-header" style="flex-wrap: wrap;">
+              <div>
+                <div class="card-title">Saved Uploaded Reports</div>
+                <div class="card-subtitle">Parsed PDF, TXT, and CSV records stored in the database</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="navigateSection('upload')">
+                <i class="fas fa-plus"></i> Upload Report
+              </button>
+            </div>
+            <div id="reportsTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- ===================== UPLOAD REPORT ===================== -->
+        <section class="content-section" id="upload">
+          <div class="side-stack" style="gap: 20px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><i class="fas fa-cloud-arrow-up" style="color: var(--accent);"></i> Upload &amp; Parse Lab Report</div>
+                  <div class="card-subtitle">Extracts real structured parameters in memory (max 5 MB) — never simulated</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="dropzone" id="reportDropzone" role="button" tabindex="0">
+                  <div class="dropzone-icon"><i class="fas fa-file-arrow-up"></i></div>
+                  <h3 style="font-size: 16px; margin-bottom: 6px;">Drop your report here, or click to browse</h3>
+                  <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                    Supports text-based <strong>.pdf</strong>, <strong>.txt</strong>, and <strong>.csv</strong> files (up to 5 MB)
+                  </p>
+                  <input type="file" id="reportFileInput" accept=".pdf,.txt,.csv" class="hidden">
+                  <span class="btn btn-primary"><i class="fas fa-folder-open"></i> Choose File</span>
+                </div>
+                <div id="uploadStatus" style="margin-top: 16px;"></div>
+              </div>
+            </div>
+
+            <div class="card hidden" id="uploadResultCard">
+              <div class="card-header" style="flex-wrap: wrap;">
+                <div>
+                  <div class="card-title">Extracted Parameters</div>
+                  <div class="card-subtitle" id="uploadResultMeta">Review values before running prediction</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm hidden" id="applyExtractedBtn">
+                  <i class="fas fa-wand-magic-sparkles"></i> Prefill Form
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="extracted-grid" id="extractedMetricsGrid"></div>
+                <details style="margin-top: 18px;">
+                  <summary style="cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-secondary);">
+                    View extracted text preview
+                  </summary>
+                  <pre class="code-preview" id="extractedTextPreview"></pre>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== COMPARE ===================== -->
+        <section class="content-section" id="compare">
+          <div class="side-stack" style="gap: 20px;">
+            <div class="card card-pad">
+              <div class="compare-grid" style="margin-bottom: 18px;">
+                <div class="field">
+                  <label class="field-label" for="compareSelect1">First Assessment</label>
+                  <select class="select" id="compareSelect1"><option value="">Select record...</option></select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="compareSelect2">Second Assessment</label>
+                  <select class="select" id="compareSelect2"><option value="">Select record...</option></select>
+                </div>
+              </div>
+              <div style="display: flex; justify-content: flex-end;">
+                <button type="button" class="btn btn-primary" onclick="runComparison()">
+                  <i class="fas fa-code-compare"></i> Compare Selected
+                </button>
+              </div>
+            </div>
+
+            <div class="card" id="compareResultsCard">
+              <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-scale-balanced"></i></div>
+                <h4>Ready to compare</h4>
+                <p>Select any two saved assessments above to view side-by-side inputs, probability delta, and risk drivers.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== EXPORT ===================== -->
+        <section class="content-section" id="export">
+          <div class="grid-3">
+            <div class="card card-pad" style="display: flex; flex-direction: column;">
+              <div class="module-icon teal"><i class="fas fa-file-csv"></i></div>
+              <h3 style="font-size: 17px; margin-bottom: 6px;">Export History (CSV)</h3>
+              <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; flex: 1;">
+                Downloads all assessments for the active profile in spreadsheet-safe CSV format (formula-injection neutralized).
+              </p>
+              <a href="/api/v1/export/csv" class="btn btn-primary">
+                <i class="fas fa-download"></i> Download CSV
+              </a>
+            </div>
+
+            <div class="card card-pad" style="display: flex; flex-direction: column;">
+              <div class="module-icon red"><i class="fas fa-file-pdf"></i></div>
+              <h3 style="font-size: 17px; margin-bottom: 6px;">Summary Report (PDF)</h3>
+              <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; flex: 1;">
+                ReportLab-generated PDF summary including assessment table, TreeSHAP drivers, recommendations, and disclaimer.
+              </p>
+              <a href="/api/v1/export/pdf" class="btn btn-primary">
+                <i class="fas fa-download"></i> Download PDF
+              </a>
+            </div>
+
+            <div class="card card-pad" style="display: flex; flex-direction: column;">
+              <div class="module-icon blue"><i class="fas fa-code"></i></div>
+              <h3 style="font-size: 17px; margin-bottom: 6px;">Model Metrics (JSON)</h3>
+              <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; flex: 1;">
+                Inspect full 5-fold cross-validation comparisons, ROC-AUC, PR-AUC, F1, Recall, Brier score, and confusion matrices.
+              </p>
+              <a href="/api/v1/models/metrics" target="_blank" class="btn btn-secondary">
+                <i class="fas fa-arrow-up-right-from-square"></i> View JSON
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== PROFILE ===================== -->
+        <section class="content-section" id="profile">
+          <div class="side-stack" style="gap: 20px;">
+            <div class="card card-pad">
+              <div class="profile-banner">
+                <div class="profile-identity">
+                  <span class="avatar avatar-lg" id="profileAvatar">G</span>
+                  <div>
+                    <h2 id="profileName" style="font-size: 20px;">Guest</h2>
+                    <p id="profileEmail" style="font-size: 13.5px; color: var(--text-muted);">Not signed in (local demo session)</p>
+                    <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;">
+                      <span class="badge badge-accent mono" id="profileDbBadge">DB: sqlite</span>
+                      <span class="badge" id="profileAuthBadge">Guest Mode</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                  <a href="/setting" class="btn btn-primary" id="profilePrimaryBtn"><i class="fas fa-gear"></i> Account Settings</a>
+                  <a href="/chat" class="btn btn-secondary"><i class="fas fa-robot"></i> AI Chat</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Saved Predictions</div>
+                  <div class="kpi-value" id="profilePredCount">0</div>
+                </div>
+                <span class="kpi-icon" style="background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);"><i class="fas fa-chart-simple"></i></span>
+              </div>
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Uploaded Reports</div>
+                  <div class="kpi-value" id="profileRepCount">0</div>
+                </div>
+                <span class="kpi-icon" style="background: var(--info-soft); border-color: var(--info-border); color: var(--info);"><i class="fas fa-file-medical"></i></span>
+              </div>
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">High-Risk Flags</div>
+                  <div class="kpi-value" id="profileRiskCount" style="color: var(--danger);">0</div>
+                </div>
+                <span class="kpi-icon" style="background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);"><i class="fas fa-bell"></i></span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ------------------------------------------------------------------
+    // State & Navigation
+    // ------------------------------------------------------------------
+    let isAuthenticated = false;
+    let metricsCache = null;
+    let historyItemsCache = [];
+    let activeHistoryDisease = '';
+    let lastAnalyticsData = null;
+    let trendChart = null;
+    let diseaseChart = null;
+    let benchmarkChart = null;
+
+    const HEADERS = {
+      alzheimers: ["Alzheimer's Risk Screening", 'Screen cognitive and genetic factors with XGBoost + TreeSHAP'],
+      diabetes: ['Diabetes Risk Screening', 'Assess fasting glucose, auto-calculated BMI, and family history'],
+      cancer: ['Cancer Risk Screening', 'Evaluate 8 lifestyle, demographic, and genetic risk factors'],
+      analytics: ['Health Analytics', 'Real-time database trends and held-out model benchmark metrics'],
+      history: ['Analysis History', 'Search, filter, download PDFs, or manage saved assessments'],
+      reports: ['Saved Reports', 'Previously uploaded PDF, TXT, and CSV health reports'],
+      upload: ['Upload Report', 'Parse structured health metrics from text-based reports'],
+      compare: ['Compare Results', 'Side-by-side comparison and input diff across two assessments'],
+      export: ['Export Data', 'Download CSV, ReportLab PDF summaries, or model metrics JSON'],
+      profile: ['User Profile', 'Session status, database backend, and account summary'],
+    };
+
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const closeMobileSidebar = () => {
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('open');
+    };
+    document.getElementById('sidebarOpenBtn').addEventListener('click', () => {
+      sidebar.classList.add('open');
+      sidebarOverlay.classList.add('open');
+    });
+    document.getElementById('sidebarCloseBtn').addEventListener('click', closeMobileSidebar);
+    sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+    function activateSection(sectionId) {
+      const target = document.getElementById(sectionId);
+      if (!target) return;
+      document.querySelectorAll('.nav-item[data-section]').forEach((item) => {
+        item.classList.toggle('active', item.getAttribute('data-section') === sectionId);
+      });
+      document.querySelectorAll('.content-section').forEach((sec) => sec.classList.remove('active'));
+      target.classList.add('active');
+      const [title, desc] = HEADERS[sectionId] || ['Dashboard', 'LifeLine AI Workspace'];
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('pageDescription').textContent = desc;
+      closeMobileSidebar();
+
+      if (sectionId === 'history') loadHistory();
+      if (sectionId === 'reports') loadReports();
+      if (sectionId === 'analytics') loadAnalytics();
+      if (sectionId === 'compare') loadCompareOptions();
+      if (sectionId === 'profile') loadProfileStats();
+    }
+
+    function navigateSection(sectionId) {
+      activateSection(sectionId);
+      history.replaceState(null, '', `#${sectionId}`);
+    }
+
+    document.querySelectorAll('.nav-item[data-section] a').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const sectionId = link.closest('.nav-item').getAttribute('data-section');
+        if (sectionId) navigateSection(sectionId);
+      });
+    });
+
+    // ------------------------------------------------------------------
+    // Session & Health Hydration
+    // ------------------------------------------------------------------
+    async function initSessionAndHealth() {
+      const [session, healthRes, metricsRes] = await Promise.all([
+        window.LifeLineUI.fetchSession(),
+        fetch('/health').catch(() => null),
+        fetch('/api/v1/models/metrics').catch(() => null),
+      ]);
+
+      if (session.authenticated && session.user) {
+        isAuthenticated = true;
+        const name = session.user.username || session.user.email.split('@')[0];
+        const ini = window.LifeLineUI.initials(name);
+        document.getElementById('sidebarAvatar').textContent = ini;
+        document.getElementById('sidebarUserName').textContent = name;
+        document.getElementById('sidebarUserSub').textContent = session.user.email;
+        document.getElementById('profileAvatar').textContent = ini;
+        document.getElementById('profileName').textContent = name;
+        document.getElementById('profileEmail').textContent = session.user.email;
+        const authBadge = document.getElementById('profileAuthBadge');
+        authBadge.className = 'badge badge-success';
+        authBadge.textContent = 'Authenticated';
+        document.getElementById('sidebarAuthIcon').className = 'fas fa-right-from-bracket';
+        document.getElementById('sidebarAuthLabel').textContent = 'Sign Out';
+      } else {
+        document.getElementById('profilePrimaryBtn').innerHTML = '<i class="fas fa-right-to-bracket"></i> Sign In / Register';
+        document.getElementById('profilePrimaryBtn').setAttribute('href', '/get-started');
+      }
+
+      document.getElementById('sidebarAuthAction').addEventListener('click', async () => {
+        if (isAuthenticated) {
+          await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin' });
+          window.LifeLineUI.showToast('Signed out', 'success');
+          setTimeout(() => { window.location.href = '/get-started'; }, 400);
+        } else {
+          window.location.href = '/get-started';
+        }
+      });
+
+      if (healthRes && healthRes.ok) {
+        const health = await healthRes.json();
+        const dbName = (health.database_backend || 'sqlite').toUpperCase();
+        document.getElementById('topbarDbPill').textContent = dbName;
+        document.getElementById('profileDbBadge').textContent = `DB: ${health.database_backend || 'sqlite'}`;
+        const pill = document.getElementById('topbarHealthPill');
+        pill.className = health.status === 'ok' ? 'badge badge-success hide-mobile' : 'badge badge-warning hide-mobile';
+        pill.innerHTML = `<span class="status-dot"></span> ${health.status === 'ok' ? 'Models Ready' : 'Degraded'}`;
+      }
+
+      if (metricsRes && metricsRes.ok) {
+        metricsCache = await metricsRes.json();
+        populateModelSidebar('alzheimers', '');
+        populateModelSidebar('diabetes', 'warning');
+        populateModelSidebar('cancer', 'danger');
+        renderConfusionMatrix();
+      }
+    }
+
+    function populateModelSidebar(key, barClass) {
+      const meta = metricsCache && metricsCache[key];
+      if (!meta) return;
+      const m = meta.test_metrics || {};
+
+      const metricWrap = document.getElementById(`metrics-${key}`);
+      if (metricWrap) {
+        metricWrap.innerHTML = '';
+        [
+          ['ROC-AUC', Number(m.roc_auc || 0).toFixed(4)],
+          ['PR-AUC', Number(m.pr_auc || 0).toFixed(4)],
+          ['F1 Score', Number(m.f1 || 0).toFixed(4)],
+          ['Recall', Number(m.recall || 0).toFixed(4)],
+          ['Precision', Number(m.precision || 0).toFixed(4)],
+          ['Brier', Number(m.brier_score || 0).toFixed(4)],
+        ].forEach(([lbl, val]) => {
+          const box = document.createElement('div');
+          box.className = 'mini-metric';
+          const l = document.createElement('div');
+          l.className = 'mini-metric-lbl';
+          l.textContent = lbl;
+          const v = document.createElement('div');
+          v.className = 'mini-metric-val';
+          v.textContent = val;
+          box.append(l, v);
+          metricWrap.appendChild(box);
+        });
+      }
+
+      const impWrap = document.getElementById(`imp-${key}`);
+      if (impWrap) {
+        impWrap.innerHTML = '';
+        (meta.feature_importances || []).slice(0, 6).forEach((item) => {
+          const pct = Math.round(Number(item.importance || 0) * 1000) / 10;
+          const row = document.createElement('div');
+          row.className = 'imp-row';
+          const top = document.createElement('div');
+          top.className = 'imp-top';
+          const name = document.createElement('span');
+          name.textContent = (meta.feature_labels && meta.feature_labels[item.feature]) || item.feature;
+          const num = document.createElement('span');
+          num.className = 'mono';
+          num.style.fontWeight = '600';
+          num.style.color = 'var(--text-muted)';
+          num.textContent = `${pct.toFixed(1)}%`;
+          top.append(name, num);
+          const track = document.createElement('div');
+          track.className = 'bar-track';
+          const fill = document.createElement('div');
+          fill.className = `bar-fill ${barClass}`.trim();
+          fill.style.width = `${Math.max(2, Math.min(100, pct))}%`;
+          track.appendChild(fill);
+          row.append(top, track);
+          impWrap.appendChild(row);
+        });
+      }
+
+      const noteEl = document.getElementById(`note-${key}`);
+      if (noteEl) {
+        noteEl.textContent = `${meta.dataset_note} (${Number(meta.dataset_rows || 0).toLocaleString()} rows; zero-sentinels imputed: ${meta.zero_sentinels_imputed || 0}).`;
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Live BMI Calculators with WHO Category Badges
+    // ------------------------------------------------------------------
+    function classifyBMI(bmi) {
+      if (bmi < 18.5) return ['Underweight', 'badge badge-info'];
+      if (bmi < 25) return ['Normal', 'badge badge-success'];
+      if (bmi < 30) return ['Overweight', 'badge badge-warning'];
+      return ['Obese', 'badge badge-danger'];
+    }
+
+    function updateBMI(heightId, weightId, hiddenId, displayId, badgeId) {
+      const h = parseFloat(document.getElementById(heightId).value) / 100;
+      const w = parseFloat(document.getElementById(weightId).value);
+      const hidden = document.getElementById(hiddenId);
+      const display = document.getElementById(displayId);
+      const badge = document.getElementById(badgeId);
+      if (h > 0 && w > 0) {
+        const bmi = w / (h * h);
+        hidden.value = bmi.toFixed(2);
+        display.textContent = bmi.toFixed(1);
+        const [label, cls] = classifyBMI(bmi);
+        badge.className = cls;
+        badge.textContent = label;
+      } else {
+        hidden.value = '';
+        display.textContent = '—';
+        badge.className = 'badge';
+        badge.textContent = 'Enter height & weight';
+      }
+    }
+
+    function calculateBMIDiabetes() {
+      updateBMI('HeightDiabetes', 'WeightDiabetes', 'BMIDiabetes', 'bmiDiabDisplay', 'bmiDiabBadge');
+    }
+    function calculateBMICancer() {
+      updateBMI('HeightCancer', 'WeightCancer', 'BMICancer', 'bmiCancerDisplay', 'bmiCancerBadge');
+    }
+
+    // ------------------------------------------------------------------
+    // Analytics Charts (Light/Dark Theme-Aware)
+    // ------------------------------------------------------------------
+    function getChartPalette() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        text: dark ? '#94a3b8' : '#475569',
+        grid: dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)',
+        accent: dark ? '#14b8a6' : '#0f766e',
+        accentFill: dark ? 'rgba(20, 184, 166, 0.18)' : 'rgba(15, 118, 110, 0.12)',
+        info: dark ? '#38bdf8' : '#0284c7',
+        warn: dark ? '#fbbf24' : '#d97706',
+        danger: dark ? '#f87171' : '#dc2626',
+        success: dark ? '#34d399' : '#059669',
+      };
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined' || !lastAnalyticsData) return;
+      const p = getChartPalette();
+      const baseOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: p.text, font: { family: 'Inter', size: 12 } } },
+        },
+        scales: {
+          x: { ticks: { color: p.text, font: { family: 'Inter', size: 11 } }, grid: { color: p.grid } },
+          y: { ticks: { color: p.text, font: { family: 'JetBrains Mono', size: 11 } }, grid: { color: p.grid } },
+        },
+      };
+
+      const trend = lastAnalyticsData.trend || [];
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels: trend.length ? trend.map((t) => `#${t.id} ${t.disease_display}`) : ['No data'],
+          datasets: [{
+            label: 'Risk Probability (%)',
+            data: trend.length ? trend.map((t) => t.probability) : [0],
+            borderColor: p.accent,
+            backgroundColor: p.accentFill,
+            fill: true,
+            tension: 0.32,
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+          }],
+        },
+        options: { ...baseOptions, scales: { ...baseOptions.scales, y: { ...baseOptions.scales.y, min: 0, max: 100 } } },
+      });
+
+      const byDis = lastAnalyticsData.by_disease || {};
+      if (diseaseChart) diseaseChart.destroy();
+      diseaseChart = new Chart(document.getElementById('diseaseChart'), {
+        type: 'bar',
+        data: {
+          labels: ["Alzheimer's", 'Diabetes', 'Cancer'],
+          datasets: [{
+            label: 'Count',
+            data: [byDis.alzheimers?.count || 0, byDis.diabetes?.count || 0, byDis.cancer?.count || 0],
+            backgroundColor: [p.info, p.warn, p.danger],
+            borderRadius: 8,
+            maxBarThickness: 56,
+          }],
+        },
+        options: { ...baseOptions, plugins: { legend: { display: false } }, scales: { ...baseOptions.scales, y: { ...baseOptions.scales.y, beginAtZero: true, ticks: { ...baseOptions.scales.y.ticks, precision: 0 } } } },
+      });
+
+      if (metricsCache) {
+        if (benchmarkChart) benchmarkChart.destroy();
+        benchmarkChart = new Chart(document.getElementById('benchmarkChart'), {
+          type: 'bar',
+          data: {
+            labels: ["Alzheimer's", 'Diabetes', 'Cancer'],
+            datasets: [
+              {
+                label: 'ROC-AUC',
+                data: [metricsCache.alzheimers?.test_metrics?.roc_auc || 0, metricsCache.diabetes?.test_metrics?.roc_auc || 0, metricsCache.cancer?.test_metrics?.roc_auc || 0],
+                backgroundColor: p.accent,
+                borderRadius: 6,
+              },
+              {
+                label: 'F1 Score',
+                data: [metricsCache.alzheimers?.test_metrics?.f1 || 0, metricsCache.diabetes?.test_metrics?.f1 || 0, metricsCache.cancer?.test_metrics?.f1 || 0],
+                backgroundColor: p.info,
+                borderRadius: 6,
+              },
+              {
+                label: 'Recall',
+                data: [metricsCache.alzheimers?.test_metrics?.recall || 0, metricsCache.diabetes?.test_metrics?.recall || 0, metricsCache.cancer?.test_metrics?.recall || 0],
+                backgroundColor: p.success,
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: { ...baseOptions, scales: { ...baseOptions.scales, y: { ...baseOptions.scales.y, min: 0, max: 1 } } },
+        });
+      }
+    }
+
+    function renderConfusionMatrix() {
+      const key = document.getElementById('cmDiseaseSelect').value;
+      const meta = metricsCache && metricsCache[key];
+      const grid = document.getElementById('confusionMatrixGrid');
+      const summary = document.getElementById('cmSummaryText');
+      if (!meta || !grid) return;
+      const cm = meta.test_metrics.confusion_matrix;
+      grid.innerHTML = '';
+
+      const cells = [
+        { cls: 'cm-axis', text: '' },
+        { cls: 'cm-axis', text: 'Pred: Low' },
+        { cls: 'cm-axis', text: 'Pred: High' },
+        { cls: 'cm-axis', text: 'Actual: Low' },
+        { cls: 'cm-cell good', num: cm.tn, lbl: 'True Negative' },
+        { cls: 'cm-cell bad', num: cm.fp, lbl: 'False Positive' },
+        { cls: 'cm-axis', text: 'Actual: High' },
+        { cls: 'cm-cell bad', num: cm.fn, lbl: 'False Negative' },
+        { cls: 'cm-cell good', num: cm.tp, lbl: 'True Positive' },
+      ];
+      cells.forEach((c) => {
+        const div = document.createElement('div');
+        div.className = c.cls;
+        if (c.num !== undefined) {
+          const n = document.createElement('div');
+          n.className = 'cm-num';
+          n.textContent = c.num.toLocaleString();
+          const l = document.createElement('div');
+          l.className = 'cm-lbl';
+          l.textContent = c.lbl;
+          div.append(n, l);
+        } else {
+          div.textContent = c.text;
+        }
+        grid.appendChild(div);
+      });
+      summary.textContent = `${meta.disease_name} · Test rows: ${meta.test_rows.toLocaleString()} · Accuracy: ${(meta.test_metrics.accuracy * 100).toFixed(2)}%`;
+    }
+
+    document.getElementById('cmDiseaseSelect').addEventListener('change', renderConfusionMatrix);
+    window.addEventListener('lifeline:themechange', () => {
+      if (document.getElementById('analytics').classList.contains('active')) renderCharts();
+    });
+
+    async function loadAnalytics() {
+      try {
+        const [aRes, mRes] = await Promise.all([
+          fetch('/api/v1/analytics', { credentials: 'same-origin' }),
+          metricsCache ? Promise.resolve(null) : fetch('/api/v1/models/metrics'),
+        ]);
+        if (mRes && mRes.ok) metricsCache = await mRes.json();
+        lastAnalyticsData = await aRes.json();
+        document.getElementById('kpiTotal').textContent = lastAnalyticsData.total_predictions ?? 0;
+        document.getElementById('kpiHighRisk').textContent = lastAnalyticsData.high_risk_count ?? 0;
+        document.getElementById('kpiAvgProb').textContent = `${Number(lastAnalyticsData.avg_probability || 0).toFixed(1)}%`;
+        document.getElementById('kpiReports').textContent = lastAnalyticsData.uploaded_reports_count ?? 0;
+        renderCharts();
+        renderConfusionMatrix();
+      } catch {
+        window.LifeLineUI.showToast('Failed to load analytics data.', 'error');
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // History Table + Pills + Search
+    // ------------------------------------------------------------------
+    document.querySelectorAll('#historyPills .filter-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#historyPills .filter-pill').forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        activeHistoryDisease = pill.getAttribute('data-disease') || '';
+        loadHistory();
+      });
+    });
+    document.getElementById('historySearch').addEventListener('input', renderHistoryTable);
+
+    async function loadHistory() {
+      const wrap = document.getElementById('historyTableWrap');
+      wrap.innerHTML = '<div class="empty-state"><span class="spinner"></span></div>';
+      try {
+        const url = activeHistoryDisease
+          ? `/api/v1/history?disease=${encodeURIComponent(activeHistoryDisease)}`
+          : '/api/v1/history';
+        const res = await fetch(url, { credentials: 'same-origin' });
+        const data = await res.json();
+        historyItemsCache = data.items || [];
+        renderHistoryTable();
+      } catch {
+        wrap.innerHTML = '<div class="empty-state"><h4>Could not load history</h4><p>Check server connection and try again.</p></div>';
+      }
+    }
+
+    function renderHistoryTable() {
+      const wrap = document.getElementById('historyTableWrap');
+      const query = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+      const filtered = historyItemsCache.filter((item) => {
+        if (!query) return true;
+        return (
+          String(item.id).includes(query) ||
+          String(item.disease_display).toLowerCase().includes(query) ||
+          String(item.result_label).toLowerCase().includes(query)
+        );
+      });
+
+      if (!filtered.length) {
+        wrap.innerHTML = '';
+        const es = document.createElement('div');
+        es.className = 'empty-state';
+        es.innerHTML = '<div class="empty-icon"><i class="fas fa-clock-rotate-left"></i></div><h4>No matching assessments</h4><p>Run a screening in Alzheimer’s, Diabetes, or Cancer to populate your history.</p><button type="button" class="btn btn-primary btn-sm" onclick="navigateSection(\'diabetes\')">Start Assessment</button>';
+        wrap.appendChild(es);
+        return;
+      }
+
+      const tableWrap = document.createElement('div');
+      tableWrap.className = 'table-wrap';
+      const table = document.createElement('table');
+      table.className = 'data-table';
+      table.innerHTML = '<thead><tr><th>ID</th><th>Date</th><th>Condition</th><th>Result</th><th>Probability</th><th>Top Driver (TreeSHAP)</th><th style="text-align:right;">Actions</th></tr></thead>';
+      const tbody = document.createElement('tbody');
+
+      filtered.forEach((item) => {
+        const tr = document.createElement('tr');
+        const tdId = document.createElement('td');
+        tdId.className = 'mono';
+        tdId.textContent = `#${item.id}`;
+
+        const tdDate = document.createElement('td');
+        tdDate.style.color = 'var(--text-muted)';
+        tdDate.style.whiteSpace = 'nowrap';
+        tdDate.textContent = window.LifeLineUI.formatDateTime(item.created_at);
+
+        const tdDis = document.createElement('td');
+        const disBadge = document.createElement('span');
+        disBadge.className = 'badge';
+        disBadge.textContent = item.disease_display;
+        tdDis.appendChild(disBadge);
+
+        const tdRes = document.createElement('td');
+        const resBadge = document.createElement('span');
+        resBadge.className = item.is_positive ? 'badge badge-danger' : 'badge badge-success';
+        resBadge.textContent = item.result_label;
+        tdRes.appendChild(resBadge);
+
+        const tdProb = document.createElement('td');
+        tdProb.style.minWidth = '130px';
+        const probText = document.createElement('div');
+        probText.className = 'mono';
+        probText.style.fontWeight = '700';
+        probText.style.fontSize = '12.5px';
+        probText.style.marginBottom = '4px';
+        probText.textContent = `${Number(item.probability).toFixed(2)}%`;
+        const track = document.createElement('div');
+        track.className = 'bar-track';
+        track.style.height = '6px';
+        const fill = document.createElement('div');
+        fill.className = `bar-fill ${item.is_positive ? 'danger' : 'success'}`;
+        fill.style.width = `${Math.max(2, Math.min(100, Number(item.probability)))}%`;
+        track.appendChild(fill);
+        tdProb.append(probText, track);
+
+        const tdDriver = document.createElement('td');
+        const top = item.feature_contributions && item.feature_contributions[0];
+        tdDriver.style.fontSize = '12.5px';
+        tdDriver.style.color = 'var(--text-secondary)';
+        tdDriver.textContent = top
+          ? `${top.label} (${top.contribution > 0 ? '+' : ''}${Number(top.contribution).toFixed(3)})`
+          : '—';
+
+        const tdAct = document.createElement('td');
+        tdAct.style.textAlign = 'right';
+        tdAct.style.whiteSpace = 'nowrap';
+        const pdf = document.createElement('a');
+        pdf.href = `/api/v1/export/pdf/${item.id}`;
+        pdf.className = 'btn btn-secondary btn-sm';
+        pdf.style.marginRight = '6px';
+        pdf.innerHTML = '<i class="fas fa-file-pdf"></i> PDF';
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn-danger-outline btn-sm';
+        del.innerHTML = '<i class="fas fa-trash-can"></i>';
+        del.setAttribute('aria-label', `Delete #${item.id}`);
+        del.addEventListener('click', () => deleteHistoryItem(item.id));
+        tdAct.append(pdf, del);
+
+        tr.append(tdId, tdDate, tdDis, tdRes, tdProb, tdDriver, tdAct);
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      tableWrap.appendChild(table);
+      wrap.innerHTML = '';
+      wrap.appendChild(tableWrap);
+    }
+
+    async function deleteHistoryItem(id) {
+      if (!confirm(`Delete assessment #${id}?`)) return;
+      const res = await fetch(`/api/v1/history/${id}`, { method: 'DELETE', credentials: 'same-origin' });
+      if (res.ok) {
+        window.LifeLineUI.showToast(`Assessment #${id} deleted.`, 'success');
+        loadHistory();
+      } else {
+        window.LifeLineUI.showToast('Could not delete record.', 'error');
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Reports & Drag-Drop Upload
+    // ------------------------------------------------------------------
+    async function loadReports() {
+      const wrap = document.getElementById('reportsTableWrap');
+      wrap.innerHTML = '<div class="empty-state"><span class="spinner"></span></div>';
+      try {
+        const res = await fetch('/api/v1/reports', { credentials: 'same-origin' });
+        const data = await res.json();
+        const items = data.items || [];
+        if (!items.length) {
+          wrap.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fas fa-file-medical"></i></div><h4>No uploaded reports yet</h4><p>Upload a text-based PDF, TXT, or CSV lab report to extract metrics automatically.</p><button type="button" class="btn btn-primary btn-sm" onclick="navigateSection(\'upload\')">Upload First Report</button></div>';
+          return;
+        }
+        const tw = document.createElement('div');
+        tw.className = 'table-wrap';
+        const table = document.createElement('table');
+        table.className = 'data-table';
+        table.innerHTML = '<thead><tr><th>File</th><th>Type</th><th>Uploaded</th><th>Extracted Fields</th><th style="text-align:right;">Actions</th></tr></thead>';
+        const tbody = document.createElement('tbody');
+        items.forEach((rep) => {
+          const tr = document.createElement('tr');
+          const tdName = document.createElement('td');
+          tdName.style.fontWeight = '600';
+          tdName.textContent = rep.filename;
+          const tdType = document.createElement('td');
+          const tb = document.createElement('span');
+          tb.className = 'badge mono';
+          tb.textContent = String(rep.file_type).toUpperCase();
+          tdType.appendChild(tb);
+          const tdDate = document.createElement('td');
+          tdDate.style.color = 'var(--text-muted)';
+          tdDate.style.whiteSpace = 'nowrap';
+          tdDate.textContent = window.LifeLineUI.formatDateTime(rep.created_at);
+          const tdMetrics = document.createElement('td');
+          const entries = Object.entries(rep.extracted_metrics || {});
+          if (entries.length) {
+            const box = document.createElement('div');
+            box.style.display = 'flex';
+            box.style.flexWrap = 'wrap';
+            box.style.gap = '4px';
+            entries.forEach(([k, v]) => {
+              const chip = document.createElement('span');
+              chip.className = 'badge badge-info mono';
+              chip.textContent = `${k}: ${v}`;
+              box.appendChild(chip);
+            });
+            tdMetrics.appendChild(box);
+          } else {
+            tdMetrics.textContent = 'None detected';
+            tdMetrics.style.color = 'var(--text-muted)';
+          }
+          const tdAct = document.createElement('td');
+          tdAct.style.textAlign = 'right';
+          tdAct.style.whiteSpace = 'nowrap';
+          if (rep.suggested_disease && entries.length) {
+            const pre = document.createElement('button');
+            pre.type = 'button';
+            pre.className = 'btn btn-primary btn-sm';
+            pre.style.marginRight = '6px';
+            pre.textContent = `Prefill ${rep.suggested_disease}`;
+            pre.addEventListener('click', () => applyExtractedMetrics(rep.suggested_disease, rep.extracted_metrics));
+            tdAct.appendChild(pre);
+          }
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn btn-danger-outline btn-sm';
+          del.innerHTML = '<i class="fas fa-trash-can"></i>';
+          del.addEventListener('click', async () => {
+            if (!confirm(`Delete "${rep.filename}"?`)) return;
+            await fetch(`/api/v1/reports/${rep.id}`, { method: 'DELETE', credentials: 'same-origin' });
+            window.LifeLineUI.showToast('Report deleted.', 'success');
+            loadReports();
+          });
+          tdAct.appendChild(del);
+          tr.append(tdName, tdType, tdDate, tdMetrics, tdAct);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        tw.appendChild(table);
+        wrap.innerHTML = '';
+        wrap.appendChild(tw);
+      } catch {
+        wrap.innerHTML = '<div class="empty-state"><h4>Could not load reports</h4></div>';
+      }
+    }
+
+    const dropzone = document.getElementById('reportDropzone');
+    const fileInput = document.getElementById('reportFileInput');
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) uploadReportFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) uploadReportFile(e.target.files[0]);
+    });
+
+    async function uploadReportFile(file) {
+      const status = document.getElementById('uploadStatus');
+      const card = document.getElementById('uploadResultCard');
+      status.innerHTML = `<div class="callout callout-info"><span class="spinner"></span><span>Parsing <strong>${file.name.replace(/</g, '&lt;')}</strong>...</span></div>`;
+      card.classList.add('hidden');
+      const form = new FormData();
+      form.append('file', file);
+      try {
+        const res = await fetch('/api/v1/reports/upload', { method: 'POST', credentials: 'same-origin', body: form });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          status.innerHTML = '';
+          const c = document.createElement('div');
+          c.className = 'callout callout-danger';
+          const i = document.createElement('i');
+          i.className = 'fas fa-circle-exclamation';
+          const s = document.createElement('span');
+          s.textContent = data.detail || 'Upload failed.';
+          c.append(i, s);
+          status.appendChild(c);
+          return;
+        }
+        status.innerHTML = '';
+        const ok = document.createElement('div');
+        ok.className = 'callout callout-success';
+        ok.innerHTML = '<i class="fas fa-check-circle"></i>';
+        const msg = document.createElement('span');
+        msg.textContent = `Parsed "${data.filename}" successfully and saved to database.`;
+        ok.appendChild(msg);
+        status.appendChild(ok);
+
+        const grid = document.getElementById('extractedMetricsGrid');
+        grid.innerHTML = '';
+        const entries = Object.entries(data.extracted_metrics || {});
+        if (!entries.length) {
+          const p = document.createElement('p');
+          p.style.color = 'var(--text-muted)';
+          p.textContent = 'No structured health parameters matched. Review raw text below.';
+          grid.appendChild(p);
+        } else {
+          entries.forEach(([k, v]) => {
+            const tile = document.createElement('div');
+            tile.className = 'extracted-tile';
+            const kk = document.createElement('div');
+            kk.className = 'extracted-tile-key';
+            kk.textContent = k.replace(/_/g, ' ');
+            const vv = document.createElement('div');
+            vv.className = 'extracted-tile-val';
+            vv.textContent = String(v);
+            tile.append(kk, vv);
+            grid.appendChild(tile);
+          });
+        }
+        document.getElementById('extractedTextPreview').textContent = data.extracted_text_preview || '(empty text)';
+        const applyBtn = document.getElementById('applyExtractedBtn');
+        if (data.suggested_disease && entries.length) {
+          applyBtn.textContent = `Prefill ${data.suggested_disease} Form`;
+          applyBtn.classList.remove('hidden');
+          applyBtn.onclick = () => applyExtractedMetrics(data.suggested_disease, data.extracted_metrics);
+        } else {
+          applyBtn.classList.add('hidden');
+        }
+        card.classList.remove('hidden');
+      } catch {
+        status.innerHTML = '<div class="callout callout-danger"><i class="fas fa-circle-exclamation"></i><span>Network error while uploading report.</span></div>';
+      } finally {
+        fileInput.value = '';
+      }
+    }
+
+    function setField(sectionId, selector, val) {
+      if (val === undefined || val === null) return;
+      const el = document.querySelector(`#${sectionId} ${selector}`);
+      if (el) el.value = String(val);
+    }
+
+    function applyExtractedMetrics(disease, m) {
+      if (disease === 'alzheimers') {
+        setField('alzheimers', 'input[name="Age"]', m.age);
+        setField('alzheimers', 'input[name="Cognitive_Test_Score"]', m.cognitive_test_score);
+        setField('alzheimers', 'select[name="Family_History_of_Alzheimer_s"]', m.family_history);
+        setField('alzheimers', 'select[name="Genetic_Risk_Factor_APOE_ε4_allele"]', m.genetic_risk_apoe4);
+      } else if (disease === 'diabetes') {
+        setField('diabetes', 'input[name="Age"]', m.age);
+        setField('diabetes', 'input[name="Glucose"]', m.glucose);
+        setField('diabetes', 'input[name="height"]', m.height);
+        setField('diabetes', 'input[name="weight"]', m.weight);
+        if (m.bmi) document.getElementById('BMIDiabetes').value = m.bmi;
+        calculateBMIDiabetes();
+      } else if (disease === 'cancer') {
+        setField('cancer', 'input[name="Age"]', m.age);
+        setField('cancer', 'select[name="Gender"]', m.gender);
+        setField('cancer', 'input[name="Height"]', m.height);
+        setField('cancer', 'input[name="Weight"]', m.weight);
+        setField('cancer', 'select[name="Smoking"]', m.smoking);
+        setField('cancer', 'select[name="GeneticRisk"]', m.genetic_risk);
+        setField('cancer', 'input[name="PhysicalActivity"]', m.physical_activity);
+        setField('cancer', 'input[name="AlcoholIntake"]', m.alcohol_intake);
+        setField('cancer', 'select[name="CancerHistory"]', m.cancer_history);
+        calculateBMICancer();
+      }
+      navigateSection(disease);
+      window.LifeLineUI.showToast(`Prefilled ${disease} form from report.`, 'success');
+    }
+
+    // ------------------------------------------------------------------
+    // Compare Results (Side-by-Side Diff Table)
+    // ------------------------------------------------------------------
+    async function loadCompareOptions() {
+      const sel1 = document.getElementById('compareSelect1');
+      const sel2 = document.getElementById('compareSelect2');
+      const res = await fetch('/api/v1/history?limit=100', { credentials: 'same-origin' });
+      const data = await res.json();
+      const items = data.items || [];
+      [sel1, sel2].forEach((sel, idx) => {
+        const prev = sel.value;
+        sel.innerHTML = '';
+        const ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = 'Select assessment...';
+        sel.appendChild(ph);
+        items.forEach((it) => {
+          const opt = document.createElement('option');
+          opt.value = String(it.id);
+          opt.textContent = `#${it.id} · ${it.disease_display} (${Number(it.probability).toFixed(2)}%) — ${window.LifeLineUI.formatDateTime(it.created_at)}`;
+          sel.appendChild(opt);
+        });
+        if (prev) sel.value = prev;
+        else if (items[idx]) sel.value = String(items[idx].id);
+      });
+    }
+
+    async function runComparison() {
+      const id1 = document.getElementById('compareSelect1').value;
+      const id2 = document.getElementById('compareSelect2').value;
+      const card = document.getElementById('compareResultsCard');
+      if (!id1 || !id2) {
+        window.LifeLineUI.showToast('Select two saved assessments first.', 'error');
+        return;
+      }
+      const res = await fetch(`/api/v1/compare?id1=${encodeURIComponent(id1)}&id2=${encodeURIComponent(id2)}`, { credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        window.LifeLineUI.showToast(data.detail || 'Could not compare records.', 'error');
+        return;
+      }
+
+      const delta = Number(data.probability_delta || 0);
+      const sign = delta > 0 ? '+' : '';
+      const deltaBadgeCls = delta > 0 ? 'badge badge-danger' : delta < 0 ? 'badge badge-success' : 'badge';
+
+      card.innerHTML = '';
+      const head = document.createElement('div');
+      head.className = 'card-header';
+      head.style.flexWrap = 'wrap';
+      head.innerHTML = `<div><div class="card-title">Side-by-Side Comparison</div><div class="card-subtitle">Highlighted rows differ between assessments</div></div>`;
+      const db = document.createElement('span');
+      db.className = `${deltaBadgeCls} mono`;
+      db.textContent = `Delta: ${sign}${delta.toFixed(2)} pts`;
+      head.appendChild(db);
+
+      const tw = document.createElement('div');
+      tw.className = 'table-wrap';
+      const table = document.createElement('table');
+      table.className = 'data-table';
+      const thead = document.createElement('thead');
+      thead.innerHTML = `<tr><th>Field</th><th>#${data.first.id} · ${data.first.disease_display}</th><th>#${data.second.id} · ${data.second.disease_display}</th></tr>`;
+      const tbody = document.createElement('tbody');
+
+      const summaryRows = [
+        ['Result', data.first.result_label, data.second.result_label],
+        ['Probability', `${Number(data.first.probability).toFixed(2)}%`, `${Number(data.second.probability).toFixed(2)}%`],
+        ['Model', data.first.model_name, data.second.model_name],
+      ];
+      const allKeys = Array.from(new Set([
+        ...Object.keys(data.first.inputs || {}),
+        ...Object.keys(data.second.inputs || {}),
+      ]));
+      allKeys.forEach((k) => {
+        summaryRows.push([k, data.first.inputs?.[k] ?? '—', data.second.inputs?.[k] ?? '—']);
+      });
+
+      summaryRows.forEach(([label, v1, v2]) => {
+        const tr = document.createElement('tr');
+        if (String(v1) !== String(v2)) tr.className = 'diff-row-changed';
+        const tdL = document.createElement('td');
+        tdL.style.fontWeight = '600';
+        tdL.textContent = label;
+        const td1 = document.createElement('td');
+        td1.className = 'mono';
+        td1.textContent = String(v1);
+        const td2 = document.createElement('td');
+        td2.className = 'mono';
+        td2.textContent = String(v2);
+        tr.append(tdL, td1, td2);
+        tbody.appendChild(tr);
+      });
+
+      table.append(thead, tbody);
+      tw.appendChild(table);
+      card.append(head, tw);
+    }
+
+    // ------------------------------------------------------------------
+    // Profile Stats
+    // ------------------------------------------------------------------
+    async function loadProfileStats() {
+      try {
+        const res = await fetch('/api/v1/analytics', { credentials: 'same-origin' });
+        const data = await res.json();
+        document.getElementById('profilePredCount').textContent = data.total_predictions ?? 0;
+        document.getElementById('profileRepCount').textContent = data.uploaded_reports_count ?? 0;
+        document.getElementById('profileRiskCount').textContent = data.high_risk_count ?? 0;
+        document.getElementById('profileDbBadge').textContent = `DB: ${data.database_backend || 'sqlite'}`;
+      } catch {
+        // Silent
+      }
+    }
+
+    // Boot
+    calculateBMIDiabetes();
+    calculateBMICancer();
+    initSessionAndHealth();
+    const initialHash = window.location.hash.replace('#', '');
+    if (initialHash) activateSection(initialHash);
+  </script>
+</body>
+
+</html>

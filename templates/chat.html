@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediAssist AI Chat — LifeLine AI</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="shortcut icon" href="/static/favicon.svg">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/ui.js"></script>
+</head>
+
+<body class="chat-shell">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div style="height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button type="button" class="icon-btn mobile-menu-btn" id="chatSidebarToggle" aria-label="Toggle sidebar">
+          <i class="fas fa-bars"></i>
+        </button>
+        <a href="/" class="brand">
+          <span class="brand-mark"><i class="fas fa-robot"></i></span>
+          <span>MediAssist<span class="brand-accent"> AI</span></span>
+        </a>
+        <span class="badge badge-success hide-mobile" id="chatStatusBadge">
+          <span class="status-dot"></span> OpenRouter
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="newChatBtn">
+          <i class="fas fa-plus"></i> <span class="hide-mobile">New Chat</span>
+        </button>
+        <a href="/dashboard" class="btn btn-secondary btn-sm">
+          <i class="fas fa-arrow-left"></i> <span class="hide-mobile">Dashboard</span>
+        </a>
+        <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Toggle theme">
+          <i class="fas fa-sun icon-sun"></i>
+          <i class="fas fa-moon icon-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="chat-body">
+    <!-- Left Sidebar -->
+    <aside class="chat-sidebar" id="chatSidebar">
+      <div>
+        <div class="nav-group-title" style="padding: 0 0 8px;">Quick Questions</div>
+        <div class="chat-chip-list">
+          <button type="button" class="chat-prompt-btn">What are early symptoms of diabetes?</button>
+          <button type="button" class="chat-prompt-btn">How can I lower fasting blood glucose safely?</button>
+          <button type="button" class="chat-prompt-btn">What does the APOE-e4 allele mean?</button>
+          <button type="button" class="chat-prompt-btn">When should I consult a doctor for a headache?</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-group-title" style="padding: 0 0 8px;">Health Topics</div>
+        <div class="chat-chip-list">
+          <button type="button" class="chat-prompt-btn">Cardiovascular prevention habits</button>
+          <button type="button" class="chat-prompt-btn">Sleep quality &amp; brain health</button>
+          <button type="button" class="chat-prompt-btn">Preventive cancer screenings by age</button>
+        </div>
+      </div>
+
+      <div style="flex: 1; min-height: 0; display: flex; flex-direction: column;">
+        <div class="nav-group-title" style="padding: 0 0 8px;">Recent Sessions</div>
+        <div id="chatHistoryList" style="display: grid; gap: 4px;"></div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Panel -->
+    <main class="chat-main">
+      <div class="chat-disclaimer">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span><strong>Disclaimer:</strong> General educational information only — not medical advice. Call emergency services for urgent symptoms.</span>
+      </div>
+
+      <div class="chat-messages" id="chatBox"></div>
+
+      <div class="chat-composer-wrap">
+        <div class="chat-composer">
+          <label class="icon-btn" for="imageUpload" title="Attach image (OCR notice)" style="border: none; background: transparent; cursor: pointer;">
+            <i class="fas fa-paperclip"></i>
+          </label>
+          <input type="file" id="imageUpload" accept="image/*" class="hidden">
+
+          <textarea id="userInput" rows="1" placeholder="Ask a general health question... (Enter to send, Shift+Enter for new line)"></textarea>
+
+          <button type="button" id="sendBtn" class="btn btn-primary" style="height: 38px; padding: 0 16px;">
+            <span id="sendText"><i class="fas fa-paper-plane"></i></span>
+            <span id="sendSpinner" class="spinner hidden"></span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const CHAT_API_URL = '/api/chat';
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const sendText = document.getElementById('sendText');
+    const sendSpinner = document.getElementById('sendSpinner');
+    const historyList = document.getElementById('chatHistoryList');
+    const chatSidebar = document.getElementById('chatSidebar');
+
+    let savedSessions = [];
+    let currentChatId = `chat_${Date.now()}`;
+    let editingSessionId = null;
+
+    function safeUrl(url) {
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    // 100% XSS-safe DOM-based Markdown renderer (no raw innerHTML injection)
+    function appendInlineMarkdown(parent, text) {
+      const pattern = /(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\[[^\]]+\]\([^)\s]+\)|\*[^*\n]+\*)/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = pattern.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const token = match[0];
+
+        if (token.startsWith('`') && token.endsWith('`')) {
+          const code = document.createElement('code');
+          code.className = 'md-code';
+          code.textContent = token.slice(1, -1);
+          parent.appendChild(code);
+        } else if (
+          (token.startsWith('**') && token.endsWith('**')) ||
+          (token.startsWith('__') && token.endsWith('__'))
+        ) {
+          const strong = document.createElement('strong');
+          appendInlineMarkdown(strong, token.slice(2, -2));
+          parent.appendChild(strong);
+        } else if (token.startsWith('[') && token.includes('](') && token.endsWith(')')) {
+          const splitIdx = token.indexOf('](');
+          const label = token.slice(1, splitIdx);
+          const href = safeUrl(token.slice(splitIdx + 2, -1));
+          if (href) {
+            const a = document.createElement('a');
+            a.href = href;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'md-link';
+            a.textContent = label;
+            parent.appendChild(a);
+          } else {
+            parent.appendChild(document.createTextNode(label));
+          }
+        } else if (token.startsWith('*') && token.endsWith('*')) {
+          const em = document.createElement('em');
+          appendInlineMarkdown(em, token.slice(1, -1));
+          parent.appendChild(em);
+        } else {
+          parent.appendChild(document.createTextNode(token));
+        }
+        lastIndex = pattern.lastIndex;
+      }
+
+      if (lastIndex < text.length) {
+        parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
+    function splitTableRow(line) {
+      return line
+        .trim()
+        .replace(/^\|/, '')
+        .replace(/\|$/, '')
+        .split('|')
+        .map((cell) => cell.trim());
+    }
+
+    function isTableSeparator(line) {
+      return /^\|?[\s:\-]+\|[\s:\-|]*$/.test(line.trim()) && line.includes('-');
+    }
+
+    function renderSafeMarkdown(container, rawText) {
+      container.className = 'md-content';
+      const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          i++;
+          continue;
+        }
+
+        // Fenced code block
+        if (trimmed.startsWith('```')) {
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith('```')) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++; // skip closing fence
+          const pre = document.createElement('pre');
+          pre.className = 'md-pre';
+          const code = document.createElement('code');
+          code.textContent = codeLines.join('\n');
+          pre.appendChild(code);
+          container.appendChild(pre);
+          continue;
+        }
+
+        // Horizontal rule
+        if (/^(\-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+          const hr = document.createElement('hr');
+          hr.className = 'md-hr';
+          container.appendChild(hr);
+          i++;
+          continue;
+        }
+
+        // Heading (# .. ######)
+        const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
+        if (headingMatch) {
+          const level = headingMatch[1].length;
+          const tag = level <= 2 ? 'h3' : level === 3 ? 'h4' : 'h5';
+          const heading = document.createElement(tag);
+          appendInlineMarkdown(heading, headingMatch[2].trim());
+          container.appendChild(heading);
+          i++;
+          continue;
+        }
+
+        // Blockquote
+        if (trimmed.startsWith('>')) {
+          const quoteLines = [];
+          while (i < lines.length && lines[i].trim().startsWith('>')) {
+            quoteLines.push(lines[i].trim().replace(/^>\s?/, ''));
+            i++;
+          }
+          const bq = document.createElement('blockquote');
+          bq.className = 'md-quote';
+          quoteLines.forEach((ql, idx) => {
+            if (idx > 0) bq.appendChild(document.createElement('br'));
+            appendInlineMarkdown(bq, ql);
+          });
+          container.appendChild(bq);
+          continue;
+        }
+
+        // Markdown table
+        if (trimmed.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+          const headerCells = splitTableRow(trimmed);
+          i += 2; // skip header + separator
+          const bodyRows = [];
+          while (i < lines.length && lines[i].trim().includes('|') && lines[i].trim() !== '') {
+            bodyRows.push(splitTableRow(lines[i]));
+            i++;
+          }
+          const wrap = document.createElement('div');
+          wrap.className = 'md-table-wrap';
+          const table = document.createElement('table');
+          table.className = 'md-table';
+          const thead = document.createElement('thead');
+          const htr = document.createElement('tr');
+          headerCells.forEach((cell) => {
+            const th = document.createElement('th');
+            appendInlineMarkdown(th, cell);
+            htr.appendChild(th);
+          });
+          thead.appendChild(htr);
+          const tbody = document.createElement('tbody');
+          bodyRows.forEach((cells) => {
+            const tr = document.createElement('tr');
+            cells.forEach((cell) => {
+              const td = document.createElement('td');
+              appendInlineMarkdown(td, cell);
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          table.append(thead, tbody);
+          wrap.appendChild(table);
+          container.appendChild(wrap);
+          continue;
+        }
+
+        // Unordered list
+        if (/^[-*•]\s+/.test(trimmed)) {
+          const ul = document.createElement('ul');
+          while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+            const li = document.createElement('li');
+            appendInlineMarkdown(li, lines[i].trim().replace(/^[-*•]\s+/, ''));
+            ul.appendChild(li);
+            i++;
+          }
+          container.appendChild(ul);
+          continue;
+        }
+
+        // Ordered list
+        if (/^\d+\.\s+/.test(trimmed)) {
+          const ol = document.createElement('ol');
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+            const li = document.createElement('li');
+            appendInlineMarkdown(li, lines[i].trim().replace(/^\d+\.\s+/, ''));
+            ol.appendChild(li);
+            i++;
+          }
+          container.appendChild(ol);
+          continue;
+        }
+
+        // Paragraph (group consecutive plain lines)
+        const paraLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() !== '' &&
+          !lines[i].trim().startsWith('```') &&
+          !lines[i].trim().startsWith('#') &&
+          !lines[i].trim().startsWith('>') &&
+          !/^[-*•]\s+/.test(lines[i].trim()) &&
+          !/^\d+\.\s+/.test(lines[i].trim()) &&
+          !/^(\-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim()) &&
+          !(lines[i].includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
+        ) {
+          paraLines.push(lines[i].trim());
+          i++;
+        }
+        const p = document.createElement('p');
+        paraLines.forEach((pl, idx) => {
+          if (idx > 0) p.appendChild(document.createElement('br'));
+          appendInlineMarkdown(p, pl);
+        });
+        container.appendChild(p);
+      }
+    }
+
+    function getQuickActions(text) {
+      const lower = String(text || '').toLowerCase();
+      if (lower.includes('diabetes') || lower.includes('glucose')) {
+        return ['Type 1 vs Type 2', 'HbA1c test explained', 'Diet tips for blood sugar'];
+      }
+      if (lower.includes('alzheimer') || lower.includes('apoe') || lower.includes('memory')) {
+        return ['Cognitive exercises', 'Sleep & memory health', 'When to see a neurologist'];
+      }
+      if (lower.includes('cancer')) {
+        return ['Common screening tests', 'Lifestyle risk reduction', 'Questions for a doctor'];
+      }
+      return ['Explain in simpler terms', 'Prevention tips', 'When to see a doctor'];
+    }
+
+    async function fetchChatSessions() {
+      try {
+        const res = await fetch('/api/v1/chat/sessions', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        savedSessions = data.items || [];
+        renderHistoryList();
+      } catch {
+        // Keep current sidebar state on transient errors
+      }
+    }
+
+    async function renameSession(sessionId, newTitle) {
+      const clean = String(newTitle || '').trim();
+      if (!clean) {
+        editingSessionId = null;
+        renderHistoryList();
+        return;
+      }
+      try {
+        const res = await fetch(`/api/v1/chat/sessions/${encodeURIComponent(sessionId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ title: clean }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          window.LifeLineUI.showToast(data.detail || 'Could not rename chat.', 'error');
+          return;
+        }
+        editingSessionId = null;
+        window.LifeLineUI.showToast('Chat renamed.', 'success');
+        await fetchChatSessions();
+      } catch {
+        window.LifeLineUI.showToast('Network error renaming chat.', 'error');
+      }
+    }
+
+    async function deleteSession(sessionId, title) {
+      if (!confirm(`Delete chat "${title}"?`)) return;
+      try {
+        const res = await fetch(`/api/v1/chat/sessions/${encodeURIComponent(sessionId)}`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        });
+        if (!res.ok) {
+          window.LifeLineUI.showToast('Could not delete chat.', 'error');
+          return;
+        }
+        window.LifeLineUI.showToast('Chat deleted.', 'success');
+        if (currentChatId === sessionId) {
+          currentChatId = `chat_${Date.now()}`;
+          showWelcome();
+        }
+        await fetchChatSessions();
+      } catch {
+        window.LifeLineUI.showToast('Network error deleting chat.', 'error');
+      }
+    }
+
+    function renderHistoryList() {
+      historyList.innerHTML = '';
+      if (!savedSessions.length) {
+        const p = document.createElement('p');
+        p.style.fontSize = '12px';
+        p.style.color = 'var(--text-muted)';
+        p.textContent = 'No saved chats yet. Start asking a question!';
+        historyList.appendChild(p);
+        return;
+      }
+
+      savedSessions.forEach((sess) => {
+        const row = document.createElement('div');
+        row.className = `chat-session-row${sess.session_id === currentChatId ? ' active' : ''}`;
+
+        if (editingSessionId === sess.session_id) {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'chat-rename-input';
+          input.value = sess.title;
+          input.maxLength = 120;
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'chat-mini-btn';
+          saveBtn.title = 'Save name';
+          saveBtn.innerHTML = '<i class="fas fa-check"></i>';
+          saveBtn.addEventListener('click', () => renameSession(sess.session_id, input.value));
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'chat-mini-btn danger';
+          cancelBtn.title = 'Cancel';
+          cancelBtn.innerHTML = '<i class="fas fa-xmark"></i>';
+          cancelBtn.addEventListener('click', () => {
+            editingSessionId = null;
+            renderHistoryList();
+          });
+
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); renameSession(sess.session_id, input.value); }
+            if (e.key === 'Escape') { editingSessionId = null; renderHistoryList(); }
+          });
+
+          row.append(input, saveBtn, cancelBtn);
+          historyList.appendChild(row);
+          requestAnimationFrame(() => { input.focus(); input.select(); });
+          return;
+        }
+
+        const main = document.createElement('button');
+        main.type = 'button';
+        main.className = 'chat-session-main';
+        const title = document.createElement('div');
+        title.className = 'chat-session-title';
+        title.textContent = sess.title || 'Saved Chat';
+        title.title = sess.title || 'Saved Chat';
+        const meta = document.createElement('div');
+        meta.className = 'chat-session-meta';
+        meta.textContent = `${sess.message_count || 0} msgs`;
+        main.append(title, meta);
+        main.addEventListener('click', () => loadSession(sess.session_id));
+
+        const actions = document.createElement('div');
+        actions.className = 'chat-session-actions';
+
+        const renameBtn = document.createElement('button');
+        renameBtn.type = 'button';
+        renameBtn.className = 'chat-mini-btn';
+        renameBtn.title = 'Rename chat';
+        renameBtn.setAttribute('aria-label', 'Rename chat');
+        renameBtn.innerHTML = '<i class="fas fa-pen"></i>';
+        renameBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          editingSessionId = sess.session_id;
+          renderHistoryList();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'chat-mini-btn danger';
+        delBtn.title = 'Delete chat';
+        delBtn.setAttribute('aria-label', 'Delete chat');
+        delBtn.innerHTML = '<i class="fas fa-trash-can"></i>';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteSession(sess.session_id, sess.title);
+        });
+
+        actions.append(renameBtn, delBtn);
+        row.append(main, actions);
+        historyList.appendChild(row);
+      });
+    }
+
+    function appendMessage(text, isUser, options = {}) {
+      const {
+        save = true,
+        sources = [],
+        quickActions = [],
+        isError = false,
+        timestamp = new Date(),
+        imageDataUrl = null,
+      } = options;
+
+      const row = document.createElement('div');
+      row.className = `msg-row ${isUser ? 'user' : 'bot'}`;
+
+      if (!isUser) {
+        const av = document.createElement('div');
+        av.className = 'msg-avatar bot';
+        av.innerHTML = '<i class="fas fa-robot"></i>';
+        row.appendChild(av);
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+
+      if (isError) {
+        const err = document.createElement('div');
+        err.className = 'callout callout-danger';
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-circle-exclamation';
+        const span = document.createElement('span');
+        span.textContent = String(text);
+        err.append(icon, span);
+        bubble.appendChild(err);
+      } else if (isUser) {
+        const body = document.createElement('div');
+        body.style.whiteSpace = 'pre-wrap';
+        body.textContent = String(text);
+        bubble.appendChild(body);
+      } else {
+        const body = document.createElement('div');
+        renderSafeMarkdown(body, String(text));
+        bubble.appendChild(body);
+      }
+
+      if (imageDataUrl && String(imageDataUrl).startsWith('data:image/')) {
+        const img = document.createElement('img');
+        img.src = imageDataUrl;
+        img.alt = 'Attached image';
+        img.className = 'img-preview';
+        bubble.appendChild(img);
+      }
+
+      if (sources.length) {
+        const srcWrap = document.createElement('div');
+        srcWrap.style.marginTop = '10px';
+        srcWrap.style.paddingTop = '8px';
+        srcWrap.style.borderTop = '1px solid var(--border-subtle)';
+        srcWrap.style.fontSize = '12px';
+        srcWrap.textContent = 'Sources: ';
+        sources.forEach((doc, idx) => {
+          const href = safeUrl(doc.url || '');
+          if (!href) return;
+          if (idx > 0) srcWrap.appendChild(document.createTextNode(' · '));
+          const a = document.createElement('a');
+          a.href = href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.style.color = 'var(--accent)';
+          a.style.textDecoration = 'underline';
+          a.textContent = doc.title || 'Source';
+          srcWrap.appendChild(a);
+        });
+        bubble.appendChild(srcWrap);
+      }
+
+      if (quickActions.length) {
+        const qa = document.createElement('div');
+        qa.className = 'quick-actions';
+        quickActions.forEach((label) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'quick-chip';
+          chip.textContent = label;
+          qa.appendChild(chip);
+        });
+        bubble.appendChild(qa);
+      }
+
+      const meta = document.createElement('span');
+      meta.className = 'msg-meta';
+      const time = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      meta.appendChild(document.createTextNode(`${isUser ? 'You' : 'MediAssist AI'} · ${time}`));
+      if (!isUser && !isError) {
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'md-copy-btn';
+        copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(String(text));
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied';
+            setTimeout(() => { copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy'; }, 1500);
+          } catch {
+            window.LifeLineUI.showToast('Could not copy response.', 'error');
+          }
+        });
+        meta.appendChild(copyBtn);
+      }
+      bubble.appendChild(meta);
+
+      row.appendChild(bubble);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function showTyping() {
+      const row = document.createElement('div');
+      row.className = 'msg-row bot';
+      row.id = 'typingRow';
+      row.innerHTML = '<div class="msg-avatar bot"><i class="fas fa-robot"></i></div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>';
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function hideTyping() {
+      const el = document.getElementById('typingRow');
+      if (el) el.remove();
+    }
+
+    function showWelcome() {
+      chatBox.innerHTML = '';
+      appendMessage(
+        "Hello! I'm MediAssist AI. Ask me general health questions, medical terminology, screening prep, or lifestyle prevention topics. For lab report parsing, use Upload Report on the Dashboard.",
+        false,
+        {
+          save: false,
+          quickActions: [
+            'Early signs of diabetes',
+            'Understand TreeSHAP scores',
+            'Heart-healthy diet tips',
+          ],
+        }
+      );
+    }
+
+    async function loadSession(sessionId) {
+      currentChatId = sessionId;
+      editingSessionId = null;
+      renderHistoryList();
+      chatSidebar.classList.remove('open');
+      chatBox.innerHTML = '<div class="empty-state"><span class="spinner"></span></div>';
+      try {
+        const res = await fetch(`/api/v1/chat/history?session_id=${encodeURIComponent(sessionId)}`, { credentials: 'same-origin' });
+        const data = await res.json();
+        chatBox.innerHTML = '';
+        const items = data.items || [];
+        if (!items.length) {
+          showWelcome();
+          return;
+        }
+        items.forEach((m) => {
+          appendMessage(m.content, m.role === 'user', {
+            save: false,
+            timestamp: m.created_at || new Date(),
+          });
+        });
+      } catch {
+        chatBox.innerHTML = '';
+        appendMessage('Failed to load this conversation.', false, { isError: true, save: false });
+      }
+    }
+
+    function startNewChat() {
+      currentChatId = `chat_${Date.now()}`;
+      editingSessionId = null;
+      showWelcome();
+      renderHistoryList();
+      userInput.focus();
+    }
+
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      userInput.disabled = true;
+      sendBtn.disabled = true;
+      sendText.classList.add('hidden');
+      sendSpinner.classList.remove('hidden');
+
+      appendMessage(text, true);
+      userInput.value = '';
+      userInput.style.height = 'auto';
+      showTyping();
+
+      try {
+        const res = await fetch(CHAT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ message: text, session_id: String(currentChatId) }),
+        });
+        const data = await res.json().catch(() => ({}));
+        hideTyping();
+        if (!res.ok) {
+          appendMessage(data.detail || `Request failed (${res.status})`, false, { isError: true, save: false });
+          return;
+        }
+        const reply = data.text || 'Sorry, I could not generate a response.';
+        appendMessage(reply, false, {
+          sources: Array.isArray(data.sources) ? data.sources : [],
+          quickActions: getQuickActions(reply),
+        });
+        fetchChatSessions();
+      } catch (err) {
+        hideTyping();
+        appendMessage(err.message || 'Network error reaching chat server.', false, { isError: true, save: false });
+      } finally {
+        userInput.disabled = false;
+        sendBtn.disabled = false;
+        sendText.classList.remove('hidden');
+        sendSpinner.classList.add('hidden');
+        userInput.focus();
+      }
+    }
+
+    // Event bindings
+    sendBtn.addEventListener('click', sendMessage);
+    document.getElementById('newChatBtn').addEventListener('click', startNewChat);
+    document.getElementById('chatSidebarToggle').addEventListener('click', () => chatSidebar.classList.toggle('open'));
+
+    userInput.addEventListener('input', () => {
+      userInput.style.height = 'auto';
+      userInput.style.height = `${Math.min(140, userInput.scrollHeight)}px`;
+    });
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('chat-prompt-btn') || e.target.classList.contains('quick-chip')) {
+        userInput.value = e.target.textContent;
+        chatSidebar.classList.remove('open');
+        sendMessage();
+      }
+    });
+
+    document.getElementById('imageUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        appendMessage(`Attached image: ${file.name}`, true, { imageDataUrl: ev.target.result, save: false });
+        appendMessage(
+          'Image OCR is not installed on this server yet. To extract structured values automatically, upload a text-based PDF, TXT, or CSV file in Dashboard → Upload Report.',
+          false,
+          { save: false }
+        );
+        e.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Hydrate LLM status badge
+    fetch('/health').then((r) => r.json()).then((h) => {
+      const b = document.getElementById('chatStatusBadge');
+      if (h.llm_configured) {
+        b.className = 'badge badge-success hide-mobile';
+        b.innerHTML = `<span class="status-dot"></span> ${h.llm_provider} · live`;
+      } else {
+        b.className = 'badge badge-warning hide-mobile';
+        b.innerHTML = '<span class="status-dot"></span> LLM not configured';
+      }
+    }).catch(() => {});
+
+    showWelcome();
+    fetchChatSessions();
+  </script>
+</body>
+
+</html>

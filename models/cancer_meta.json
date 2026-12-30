@@ -1,0 +1,227 @@
+{
+  "disease_key": "cancer",
+  "disease_name": "Cancer",
+  "dataset_file": "The_Cancer_data_1500_V2.csv",
+  "dataset_note": "Public tabular cancer risk dataset (1,500 rows, 8 lifestyle and history features). Intended for educational risk-screening demos only.",
+  "dataset_rows": 1500,
+  "train_rows": 1200,
+  "test_rows": 300,
+  "positive_rate": 0.3713,
+  "zero_sentinels_imputed": 0,
+  "feature_columns": [
+    "Age",
+    "Gender",
+    "BMI",
+    "Smoking",
+    "GeneticRisk",
+    "PhysicalActivity",
+    "AlcoholIntake",
+    "CancerHistory"
+  ],
+  "feature_labels": {
+    "Age": "Age (years)",
+    "Gender": "Gender",
+    "BMI": "Body Mass Index (BMI)",
+    "Smoking": "Smoking Status",
+    "GeneticRisk": "Genetic Risk Level",
+    "PhysicalActivity": "Physical Activity (hrs/week)",
+    "AlcoholIntake": "Alcohol Intake (units/week)",
+    "CancerHistory": "Personal Cancer History"
+  },
+  "categorical_maps": {
+    "Gender": {
+      "Female": 0,
+      "Male": 1
+    },
+    "Smoking": {
+      "No": 0,
+      "Yes": 1
+    },
+    "GeneticRisk": {
+      "None": 0,
+      "Low": 1,
+      "High": 2
+    },
+    "CancerHistory": {
+      "No": 0,
+      "Yes": 1
+    }
+  },
+  "zero_as_missing_cols": [
+    "BMI"
+  ],
+  "positive_label": "Yes (Cancer)",
+  "negative_label": "No (Non-Cancer)",
+  "imputer_medians": {
+    "Age": 51.0,
+    "Gender": 0.0,
+    "BMI": 27.651247,
+    "Smoking": 0.0,
+    "GeneticRisk": 0.0,
+    "PhysicalActivity": 4.739441,
+    "AlcoholIntake": 2.374453,
+    "CancerHistory": 0.0
+  },
+  "scaler_params": null,
+  "threshold": 0.5,
+  "selected_model": "xgboost",
+  "artifact_file": "cancer_model.json",
+  "artifact_format": "xgboost_json",
+  "explainability_method": "Exact TreeSHAP (XGBoost native pred_contribs)",
+  "cv_comparison": {
+    "logistic_regression": {
+      "roc_auc_mean": 0.917,
+      "roc_auc_std": 0.0098,
+      "pr_auc_mean": 0.8814,
+      "f1_mean": 0.7945,
+      "precision_mean": 0.8352,
+      "recall_mean": 0.7579,
+      "accuracy_mean": 0.8542,
+      "brier_mean": 0.1063
+    },
+    "random_forest": {
+      "roc_auc_mean": 0.9447,
+      "roc_auc_std": 0.0068,
+      "pr_auc_mean": 0.9282,
+      "f1_mean": 0.8707,
+      "precision_mean": 0.9152,
+      "recall_mean": 0.8318,
+      "accuracy_mean": 0.9083,
+      "brier_mean": 0.0966
+    },
+    "xgboost": {
+      "roc_auc_mean": 0.9496,
+      "roc_auc_std": 0.0051,
+      "pr_auc_mean": 0.9369,
+      "f1_mean": 0.8899,
+      "precision_mean": 0.919,
+      "recall_mean": 0.8632,
+      "accuracy_mean": 0.9208,
+      "brier_mean": 0.072
+    },
+    "lightgbm": {
+      "roc_auc_mean": 0.9454,
+      "roc_auc_std": 0.0071,
+      "pr_auc_mean": 0.9302,
+      "f1_mean": 0.876,
+      "precision_mean": 0.9149,
+      "recall_mean": 0.8429,
+      "accuracy_mean": 0.9117,
+      "brier_mean": 0.0757
+    }
+  },
+  "test_metrics": {
+    "roc_auc": 0.9663,
+    "pr_auc": 0.9614,
+    "f1": 0.9352,
+    "precision": 0.9619,
+    "recall": 0.9099,
+    "accuracy": 0.9533,
+    "brier_score": 0.0531,
+    "confusion_matrix": {
+      "tn": 185,
+      "fp": 4,
+      "fn": 10,
+      "tp": 101
+    },
+    "roc_curve": {
+      "fpr": [
+        0.0,
+        0.0,
+        0.0,
+        0.0053,
+        0.0053,
+        0.0106,
+        0.0106,
+        0.0159,
+        0.0159,
+        0.0212,
+        0.0212,
+        0.0265,
+        0.0265,
+        0.1164,
+        0.1164,
+        0.2116,
+        0.2116,
+        0.2169,
+        0.2169,
+        0.6032,
+        0.6032,
+        0.8677,
+        0.8677,
+        0.9471,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.009,
+        0.2523,
+        0.2523,
+        0.7748,
+        0.7748,
+        0.8829,
+        0.8829,
+        0.9009,
+        0.9009,
+        0.9279,
+        0.9279,
+        0.9369,
+        0.9369,
+        0.9459,
+        0.9459,
+        0.955,
+        0.955,
+        0.973,
+        0.973,
+        0.982,
+        0.982,
+        0.991,
+        0.991,
+        1.0
+      ]
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "CancerHistory",
+      "importance": 0.2747
+    },
+    {
+      "feature": "GeneticRisk",
+      "importance": 0.1936
+    },
+    {
+      "feature": "Gender",
+      "importance": 0.138
+    },
+    {
+      "feature": "Smoking",
+      "importance": 0.117
+    },
+    {
+      "feature": "AlcoholIntake",
+      "importance": 0.0751
+    },
+    {
+      "feature": "Age",
+      "importance": 0.0724
+    },
+    {
+      "feature": "BMI",
+      "importance": 0.0704
+    },
+    {
+      "feature": "PhysicalActivity",
+      "importance": 0.0589
+    }
+  ],
+  "trained_at_utc": "2026-12-29T07:41:45.518501+00:00",
+  "environment": {
+    "python": "3.11.9",
+    "scikit_learn": "1.4.2",
+    "xgboost": "3.2.0",
+    "lightgbm": "4.6.0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3"
+  }
+}

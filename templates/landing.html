@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeLine AI — Explainable Health Risk Screening</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="shortcut icon" href="/static/favicon.svg">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/ui.js"></script>
+</head>
+
+<body>
+  <!-- Sticky Navbar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark"><i class="fas fa-dna"></i></span>
+        <span>LifeLine<span class="brand-accent"> AI</span></span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Primary">
+        <a href="#modules" class="topbar-link">Models</a>
+        <a href="#pipeline" class="topbar-link">Pipeline</a>
+        <a href="#transparency" class="topbar-link">Transparency</a>
+        <a href="/dashboard" class="topbar-link">Dashboard</a>
+        <a href="/chat" class="topbar-link">AI Chat</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Toggle theme">
+          <i class="fas fa-sun icon-sun"></i>
+          <i class="fas fa-moon icon-moon"></i>
+        </button>
+
+        <div id="guestActions" style="display: flex; align-items: center; gap: 8px;">
+          <a href="/get-started" class="btn btn-secondary btn-sm">Sign In</a>
+          <a href="/get-started#register" class="btn btn-primary btn-sm hide-mobile">Get Started</a>
+        </div>
+
+        <div id="userActions" class="dropdown hidden">
+          <button type="button" class="user-pill" data-dropdown-toggle>
+            <span class="avatar" id="navAvatar">U</span>
+            <span id="navUsername">Account</span>
+            <i class="fas fa-chevron-down" style="font-size: 10px; color: var(--text-muted);"></i>
+          </button>
+          <div class="dropdown-panel">
+            <a href="/dashboard" class="dropdown-item"><i class="fas fa-chart-pie"></i> Dashboard</a>
+            <a href="/chat" class="dropdown-item"><i class="fas fa-robot"></i> MediAssist AI</a>
+            <a href="/setting" class="dropdown-item"><i class="fas fa-gear"></i> Account Settings</a>
+            <div class="dropdown-sep"></div>
+            <button type="button" class="dropdown-item danger" id="navLogoutBtn">
+              <i class="fas fa-right-from-bracket"></i> Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge badge-accent">
+          <span class="status-dot"></span>
+          XGBoost + Exact TreeSHAP · Educational Screening Platform
+        </span>
+
+        <h1 class="hero-title">
+          Clinical-grade risk screening with <span class="accent">transparent AI</span>.
+        </h1>
+
+        <p class="hero-desc">
+          Evaluate Alzheimer’s, Diabetes, and Cancer risk signals using reproducible machine learning
+          pipelines, per-feature TreeSHAP explanations, parsed PDF/CSV lab reports, and persisted
+          health analytics — all backed by real held-out test metrics.
+        </p>
+
+        <div class="hero-cta">
+          <a href="/dashboard" class="btn btn-primary btn-lg">
+            <i class="fas fa-arrow-right"></i> Open Dashboard
+          </a>
+          <a href="/chat" class="btn btn-secondary btn-lg">
+            <i class="fas fa-comment-medical"></i> Try MediAssist AI
+          </a>
+        </div>
+
+        <div class="hero-metrics-strip">
+          <div class="hero-metric">
+            <div class="hero-metric-val" id="heroTotalRows">125,783</div>
+            <div class="hero-metric-lbl">Total Dataset Rows</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric-val" id="heroBestAuc">0.966</div>
+            <div class="hero-metric-lbl">Top Held-Out AUC</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric-val">3</div>
+            <div class="hero-metric-lbl">Portable JSON Models</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Model Performance Card -->
+      <aside class="benchmark-card" aria-label="Live Model Benchmarks">
+        <div class="card-header">
+          <div>
+            <div class="card-title"><i class="fas fa-gauge-high" style="color: var(--accent);"></i> Live Model Benchmarks</div>
+            <div class="card-subtitle">Held-out 20% stratified test split (5-fold CV selected)</div>
+          </div>
+          <span class="badge badge-success" id="heroHealthBadge">
+            <span class="status-dot"></span> Ready
+          </span>
+        </div>
+
+        <div class="card-body" id="heroBenchmarkRows">
+          <div class="benchmark-row">
+            <div class="benchmark-row-top">
+              <strong>Cancer Screening</strong>
+              <span class="mono" style="font-weight: 700; color: var(--accent);">Loading...</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div>
+          </div>
+          <div class="benchmark-row">
+            <div class="benchmark-row-top">
+              <strong>Diabetes Screening</strong>
+              <span class="mono" style="font-weight: 700; color: var(--info);">Loading...</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill info" style="width: 0%;"></div></div>
+          </div>
+          <div class="benchmark-row">
+            <div class="benchmark-row-top">
+              <strong>Alzheimer’s Screening</strong>
+              <span class="mono" style="font-weight: 700; color: var(--warning-solid);">Loading...</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill warning" style="width: 0%;"></div></div>
+          </div>
+        </div>
+
+        <div style="padding: 14px 24px; border-top: 1px solid var(--border-subtle); background: var(--bg-subtle); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12.5px; color: var(--text-muted);">
+          <span id="heroBackendInfo" class="mono">DB: sqlite · API: /api/v1</span>
+          <a href="/api/v1/models/metrics" target="_blank" style="color: var(--accent); font-weight: 600;">
+            metrics.json <i class="fas fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Screening Modules -->
+  <section id="modules" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-info">Screening Modules</span>
+        <h2>Three validated tabular risk models</h2>
+        <p>Every prediction returns a calibrated probability, exact TreeSHAP feature contributions, and a downloadable PDF summary.</p>
+      </div>
+
+      <div class="grid-3">
+        <a href="/dashboard#alzheimers" class="card card-hover card-pad" style="display: flex; flex-direction: column;">
+          <div class="module-icon blue"><i class="fas fa-brain"></i></div>
+          <h3 style="font-size: 18px; margin-bottom: 8px;">Alzheimer’s Risk</h3>
+          <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; flex: 1;">
+            Screens using age, cognitive test score, family history, and APOE-ε4 genetic allele status.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
+            <span class="badge mono" id="modAlzAuc">AUC 0.800</span>
+            <span class="badge mono" id="modAlzRows">74,283 rows</span>
+          </div>
+          <span style="font-size: 13px; font-weight: 600; color: var(--accent);">
+            Run assessment <i class="fas fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
+          </span>
+        </a>
+
+        <a href="/dashboard#diabetes" class="card card-hover card-pad" style="display: flex; flex-direction: column;">
+          <div class="module-icon amber"><i class="fas fa-droplet"></i></div>
+          <h3 style="font-size: 18px; margin-bottom: 8px;">Diabetes Risk</h3>
+          <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; flex: 1;">
+            Screens using fasting glucose, age, auto-calculated BMI with WHO badge, and family pedigree function.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
+            <span class="badge mono" id="modDiabAuc">AUC 0.809</span>
+            <span class="badge mono" id="modDiabRows">50,000 rows</span>
+          </div>
+          <span style="font-size: 13px; font-weight: 600; color: var(--accent);">
+            Run assessment <i class="fas fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
+          </span>
+        </a>
+
+        <a href="/dashboard#cancer" class="card card-hover card-pad" style="display: flex; flex-direction: column;">
+          <div class="module-icon red"><i class="fas fa-microscope"></i></div>
+          <h3 style="font-size: 18px; margin-bottom: 8px;">Cancer Risk</h3>
+          <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; flex: 1;">
+            8-factor screening covering age, gender, BMI, smoking, genetic risk, activity, alcohol, and history.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
+            <span class="badge mono" id="modCancerAuc">AUC 0.966</span>
+            <span class="badge mono" id="modCancerRows">1,500 rows</span>
+          </div>
+          <span style="font-size: 13px; font-weight: 600; color: var(--accent);">
+            Run assessment <i class="fas fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Engineering Pipeline -->
+  <section id="pipeline" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-accent">System Architecture</span>
+        <h2>Built end-to-end like a real health-tech product</h2>
+        <p>No hardcoded secrets, no stale pickle warnings, and no fake metrics — every layer runs locally and transparently.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card card-pad" style="background: var(--bg-subtle);">
+          <div class="step-num">STEP 01</div>
+          <h3 style="font-size: 15.5px; margin-bottom: 6px;">Input or Report Upload</h3>
+          <p style="font-size: 13px; color: var(--text-secondary);">
+            Validated Pydantic forms or in-memory PDF, TXT, and CSV report parsing with one-click form prefill.
+          </p>
+        </div>
+
+        <div class="card card-pad" style="background: var(--bg-subtle);">
+          <div class="step-num">STEP 02</div>
+          <h3 style="font-size: 15.5px; margin-bottom: 6px;">Portable XGBoost Inference</h3>
+          <p style="font-size: 13px; color: var(--text-secondary);">
+            5-fold CV selected models exported as portable JSON boosters with pure-JSON preprocessing metadata.
+          </p>
+        </div>
+
+        <div class="card card-pad" style="background: var(--bg-subtle);">
+          <div class="step-num">STEP 03</div>
+          <h3 style="font-size: 15.5px; margin-bottom: 6px;">TreeSHAP + AI Guidance</h3>
+          <p style="font-size: 13px; color: var(--text-secondary);">
+            Exact native log-odds feature attributions paired with server-side OpenRouter educational summaries.
+          </p>
+        </div>
+
+        <div class="card card-pad" style="background: var(--bg-subtle);">
+          <div class="step-num">STEP 04</div>
+          <h3 style="font-size: 15.5px; margin-bottom: 6px;">Persist, Compare &amp; Export</h3>
+          <p style="font-size: 13px; color: var(--text-secondary);">
+            SQLAlchemy persistence (SQLite default, MySQL 9.4 ready), user-scoped sessions, CSV &amp; ReportLab PDF exports.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transparency & Disclaimer -->
+  <section id="transparency" class="section">
+    <div class="container">
+      <div class="grid-3">
+        <div class="card card-pad">
+          <div class="module-icon teal"><i class="fas fa-shield-halved"></i></div>
+          <h3 style="font-size: 16px; margin-bottom: 6px;">Security First</h3>
+          <p style="font-size: 13px; color: var(--text-secondary);">
+            Stdlib <code class="mono">scrypt</code> salted password hashing, DB-backed <code class="mono">HttpOnly</code> sessions,
+            user-scoped IDOR protection, XSS-safe DOM rendering, and formula-safe CSV exports.
+          </p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="module-icon blue"><i class="fas fa-database"></i></div>
+          <h3 style="font-size: 16px; margin-bottom: 6px;">Dataset Transparency</h3>
+          <p style="font-size: 13px; color: var(--text-secondary);">
+            Models train on public and synthetic tabular datasets (including synthetic PIMA Diabetes v2.0 with
+            training-fold median imputation for zero sentinels). Full caveats live in <code class="mono">ml/MODEL_CARD.md</code>.
+          </p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="module-icon amber"><i class="fas fa-notes-medical"></i></div>
+          <h3 style="font-size: 16px; margin-bottom: 6px;">Medical Disclaimer</h3>
+          <p style="font-size: 13px; color: var(--text-secondary);">
+            LifeLine AI is an educational machine learning demonstration — not a certified medical device.
+            Always consult a qualified physician for diagnosis, testing, or treatment decisions.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand" style="font-size: 15px;">
+        <span class="brand-mark" style="width: 28px; height: 28px; font-size: 12px;"><i class="fas fa-dna"></i></span>
+        <span>LifeLine<span class="brand-accent"> AI</span></span>
+      </div>
+      <div class="footer-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/chat">AI Chat</a>
+        <a href="/docs" target="_blank">API Docs</a>
+        <a href="/health" target="_blank">Health</a>
+        <a href="/api/v1/models/metrics" target="_blank">Model Metrics</a>
+      </div>
+      <span>Educational prototype · FastAPI + XGBoost + SQLAlchemy</span>
+    </div>
+  </footer>
+
+  <script>
+    (async function hydrateLanding() {
+      // Session state
+      const session = await window.LifeLineUI.fetchSession();
+      if (session.authenticated && session.user) {
+        document.getElementById('guestActions').classList.add('hidden');
+        document.getElementById('userActions').classList.remove('hidden');
+        const name = session.user.username || session.user.email.split('@')[0];
+        document.getElementById('navUsername').textContent = name;
+        document.getElementById('navAvatar').textContent = window.LifeLineUI.initials(name);
+      }
+
+      const logoutBtn = document.getElementById('navLogoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async () => {
+          await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin' });
+          window.LifeLineUI.showToast('Signed out successfully', 'success');
+          setTimeout(() => window.location.reload(), 400);
+        });
+      }
+
+      // Live health + model benchmarks
+      try {
+        const [healthRes, metricsRes] = await Promise.all([
+          fetch('/health'),
+          fetch('/api/v1/models/metrics'),
+        ]);
+
+        if (healthRes.ok) {
+          const health = await healthRes.json();
+          const dbText = health.database_backend || 'sqlite';
+          const llmText = health.llm_configured ? `${health.llm_provider} live` : 'LLM fallback';
+          document.getElementById('heroBackendInfo').textContent = `DB: ${dbText} · ${llmText}`;
+          const badge = document.getElementById('heroHealthBadge');
+          badge.className = health.status === 'ok' ? 'badge badge-success' : 'badge badge-warning';
+          badge.innerHTML = `<span class="status-dot"></span> ${health.status === 'ok' ? 'All Ready' : 'Degraded'}`;
+        }
+
+        if (metricsRes.ok) {
+          const metrics = await metricsRes.json();
+          const list = [
+            { key: 'cancer', title: 'Cancer Screening', cls: '', aucId: 'modCancerAuc', rowsId: 'modCancerRows' },
+            { key: 'diabetes', title: 'Diabetes Screening', cls: 'info', aucId: 'modDiabAuc', rowsId: 'modDiabRows' },
+            { key: 'alzheimers', title: "Alzheimer's Screening", cls: 'warning', aucId: 'modAlzAuc', rowsId: 'modAlzRows' },
+          ];
+          let totalRows = 0;
+          let maxAuc = 0;
+          const wrap = document.getElementById('heroBenchmarkRows');
+          wrap.innerHTML = '';
+
+          list.forEach((entry) => {
+            const meta = metrics[entry.key];
+            if (!meta) return;
+            const m = meta.test_metrics || {};
+            const auc = Number(m.roc_auc || 0);
+            const f1 = Number(m.f1 || 0);
+            const recall = Number(m.recall || 0);
+            const rows = Number(meta.dataset_rows || 0);
+            totalRows += rows;
+            if (auc > maxAuc) maxAuc = auc;
+
+            const aucEl = document.getElementById(entry.aucId);
+            const rowsEl = document.getElementById(entry.rowsId);
+            if (aucEl) aucEl.textContent = `AUC ${auc.toFixed(3)}`;
+            if (rowsEl) rowsEl.textContent = `${rows.toLocaleString()} rows`;
+
+            const row = document.createElement('div');
+            row.className = 'benchmark-row';
+
+            const top = document.createElement('div');
+            top.className = 'benchmark-row-top';
+            const title = document.createElement('strong');
+            title.textContent = entry.title;
+            const score = document.createElement('span');
+            score.className = 'mono';
+            score.style.fontWeight = '700';
+            score.style.color = 'var(--text-primary)';
+            score.textContent = `ROC-AUC ${auc.toFixed(4)}`;
+            top.append(title, score);
+
+            const track = document.createElement('div');
+            track.className = 'bar-track';
+            const fill = document.createElement('div');
+            fill.className = `bar-fill ${entry.cls}`.trim();
+            fill.style.width = `${Math.round(auc * 100)}%`;
+            track.appendChild(fill);
+
+            const metaLine = document.createElement('div');
+            metaLine.className = 'benchmark-row-meta';
+            metaLine.textContent = `F1 ${f1.toFixed(3)} · Recall ${recall.toFixed(3)} · ${rows.toLocaleString()} rows · ${meta.selected_model}`;
+
+            row.append(top, track, metaLine);
+            wrap.appendChild(row);
+          });
+
+          if (totalRows > 0) document.getElementById('heroTotalRows').textContent = totalRows.toLocaleString();
+          if (maxAuc > 0) document.getElementById('heroBestAuc').textContent = maxAuc.toFixed(3);
+        }
+      } catch (err) {
+        console.warn('Landing metrics hydration skipped:', err);
+      }
+    })();
+  </script>
+</body>
+
+</html>

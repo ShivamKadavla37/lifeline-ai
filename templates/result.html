@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ disease }} Risk Report — LifeLine AI</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="shortcut icon" href="/static/favicon.svg">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/ui.js"></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark"><i class="fas fa-dna"></i></span>
+        <span>LifeLine<span class="brand-accent"> AI</span></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="/dashboard" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        <button type="button" class="btn btn-ghost btn-sm no-print" onclick="window.print()">
+          <i class="fas fa-print"></i> Print
+        </button>
+        <button type="button" class="icon-btn theme-toggle no-print" data-theme-toggle aria-label="Toggle theme">
+          <i class="fas fa-sun icon-sun"></i>
+          <i class="fas fa-moon icon-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="result-wrap">
+    <div class="side-stack" style="gap: 20px;">
+      <!-- Hero Result Card -->
+      <section class="card card-pad">
+        <div class="result-hero">
+          <div class="radial-gauge" id="riskGauge" data-pct="{{ probability }}" data-positive="{{ 'true' if is_positive else 'false' }}">
+            <svg viewBox="0 0 160 160" aria-hidden="true">
+              <circle cx="80" cy="80" r="64" fill="none" stroke="var(--bg-muted)" stroke-width="14"></circle>
+              <circle id="riskArc" cx="80" cy="80" r="64" fill="none"
+                stroke="{{ 'var(--danger)' if is_positive else 'var(--success)' }}"
+                stroke-width="14" stroke-linecap="round"
+                stroke-dasharray="402.12" stroke-dashoffset="402.12"
+                style="transition: stroke-dashoffset 850ms cubic-bezier(0.2, 0.8, 0.2, 1);"></circle>
+            </svg>
+            <div class="radial-center">
+              <span class="radial-pct">{{ probability if '%' in (probability|string) else 'ERR' }}</span>
+              <span class="radial-lbl">{{ 'Elevated' if is_positive else 'Lower Risk' }}</span>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+              <span class="badge {% if is_positive %}badge-danger{% else %}badge-success{% endif %}">
+                <span class="status-dot"></span> {{ result }}
+              </span>
+              {% if model_name %}
+              <span class="badge mono">Model: {{ model_name }}</span>
+              {% endif %}
+              {% if insights_source %}
+              <span class="badge badge-info mono">Insights: {{ insights_source }}</span>
+              {% endif %}
+              {% if prediction_id %}
+              <span class="badge mono">Record #{{ prediction_id }}</span>
+              {% endif %}
+            </div>
+
+            <h1 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">{{ disease }} Screening Result</h1>
+            <p style="font-size: 14.5px; color: var(--text-secondary); margin-bottom: 16px;">
+              {% if '%' in (probability|string) %}
+              Estimated model probability is <strong class="mono">{{ probability }}</strong> using a 0.50 classification threshold.
+              {% else %}
+              {{ probability }}
+              {% endif %}
+            </p>
+
+            <div class="callout callout-warning">
+              <i class="fas fa-notes-medical"></i>
+              <span>Educational machine learning estimate only — not a medical diagnosis. Please consult a qualified physician for clinical evaluation.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {% if feature_contributions %}
+      <!-- Diverging TreeSHAP Waterfall Card -->
+      <section class="card">
+        <div class="card-header" style="flex-wrap: wrap;">
+          <div>
+            <div class="card-title"><i class="fas fa-sliders" style="color: var(--accent);"></i> Why the Model Predicted This</div>
+            <div class="card-subtitle">{{ explainability_method or "Exact per-feature log-odds contribution" }}</div>
+          </div>
+          <div style="display: flex; gap: 8px; font-size: 12px;">
+            <span class="badge badge-info"><i class="fas fa-arrow-left"></i> Lowers risk</span>
+            <span class="badge badge-danger">Increases risk <i class="fas fa-arrow-right"></i></span>
+          </div>
+        </div>
+        <div class="card-body">
+          {% for item in feature_contributions %}
+          <div class="shap-row">
+            <div>
+              <div style="font-weight: 600; font-size: 13.5px; color: var(--text-primary);">{{ item.label }}</div>
+              <div class="mono" style="font-size: 11.5px; color: var(--text-muted);">Input: {{ item.value }}</div>
+            </div>
+            <div class="shap-track" aria-label="{{ item.label }} contribution {{ item.contribution }}">
+              <div class="shap-half-left">
+                {% if item.direction == 'decreases_risk' %}
+                <div class="shap-bar neg" style="width: {{ item.bar_pct }}%;"></div>
+                {% endif %}
+              </div>
+              <div class="shap-axis"></div>
+              <div class="shap-half-right">
+                {% if item.direction == 'increases_risk' %}
+                <div class="shap-bar pos" style="width: {{ item.bar_pct }}%;"></div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="shap-val" style="color: {% if item.direction == 'increases_risk' %}var(--danger){% elif item.direction == 'decreases_risk' %}var(--info){% else %}var(--text-muted){% endif %};">
+              {% if item.contribution > 0 %}+{% endif %}{{ "%.4f"|format(item.contribution) }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if is_positive %}
+      <!-- Actionable Guidance Grid -->
+      <section class="insights-grid">
+        <div class="card card-pad">
+          <div class="module-icon red"><i class="fas fa-heart-pulse"></i></div>
+          <h3 style="font-size: 16px; margin-bottom: 10px;">Health Impact</h3>
+          <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;">{{ health_impact }}</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="module-icon amber"><i class="fas fa-triangle-exclamation"></i></div>
+          <h3 style="font-size: 16px; margin-bottom: 10px;">Key Risk Factors</h3>
+          <ul class="bullet-list">
+            {% for factor in risk_factors %}
+            <li><i class="fas fa-circle-dot" style="color: var(--warning-solid);"></i><span>{{ factor }}</span></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="card card-pad">
+          <div class="module-icon teal"><i class="fas fa-list-check"></i></div>
+          <h3 style="font-size: 16px; margin-bottom: 10px;">Next Steps</h3>
+          <ul class="bullet-list">
+            {% for rec in recommendations %}
+            <li><i class="fas fa-check-circle" style="color: var(--accent);"></i><span>{{ rec }}</span></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- Actions Bar -->
+      <div class="no-print" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding-top: 6px;">
+        <a href="/dashboard" class="btn btn-primary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        {% if prediction_id %}
+        <a href="/api/v1/export/pdf/{{ prediction_id }}" class="btn btn-secondary">
+          <i class="fas fa-file-pdf" style="color: var(--danger);"></i> Download PDF Report
+        </a>
+        {% endif %}
+        <a href="/dashboard#history" class="btn btn-secondary"><i class="fas fa-clock-rotate-left"></i> View History</a>
+        <a href="/chat" class="btn btn-secondary"><i class="fas fa-comment-medical" style="color: var(--accent);"></i> Ask MediAssist AI</a>
+        <a href="/api/v1/models/metrics" target="_blank" class="btn btn-ghost"><i class="fas fa-chart-bar"></i> Model Metrics</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function animateGauge() {
+      const gauge = document.getElementById('riskGauge');
+      const arc = document.getElementById('riskArc');
+      if (!gauge || !arc) return;
+      const raw = String(gauge.getAttribute('data-pct') || '');
+      const num = parseFloat(raw.replace('%', ''));
+      if (Number.isNaN(num)) return;
+      const clamped = Math.max(0, Math.min(100, num));
+      const circumference = 402.12;
+      requestAnimationFrame(() => {
+        arc.style.strokeDashoffset = String(circumference * (1 - clamped / 100));
+      });
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,23 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+jinja2==3.1.6
+python-multipart==0.0.20
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+pandas==2.2.3
+numpy==1.26.4
+scikit-learn==1.4.2
+xgboost==3.2.0
+lightgbm==4.6.0
+joblib==1.3.2
+httpx==0.28.1
+SQLAlchemy==2.0.36
+alembic==1.14.0
+reportlab==5.0.0
+pypdf==4.2.0
+pdfplumber==0.11.9
+pytest==9.0.2
+# Optional for MySQL 9.4 backend:
+# pymysql>=1.1.1
+# cryptography==46.0.5

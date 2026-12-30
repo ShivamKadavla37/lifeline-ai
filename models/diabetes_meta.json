@@ -1,0 +1,182 @@
+{
+  "disease_key": "diabetes",
+  "disease_name": "Diabetes",
+  "dataset_file": "PIMA_diabetes_dataset_synthv2.0.csv",
+  "dataset_note": "Synthetic PIMA Diabetes v2.0 dataset (50,000 rows). Physiologically impossible 0 values in Glucose/BMI are treated as missing and median-imputed strictly on training folds. Not clinical patient data.",
+  "dataset_rows": 50000,
+  "train_rows": 40000,
+  "test_rows": 10000,
+  "positive_rate": 0.4992,
+  "zero_sentinels_imputed": 29,
+  "feature_columns": [
+    "Glucose",
+    "BMI",
+    "Age",
+    "DiabetesPedigreeFunction"
+  ],
+  "feature_labels": {
+    "Glucose": "Fasting Glucose (mg/dL)",
+    "BMI": "Body Mass Index (BMI)",
+    "Age": "Age (years)",
+    "DiabetesPedigreeFunction": "Family History (DPF)"
+  },
+  "categorical_maps": {},
+  "zero_as_missing_cols": [
+    "Glucose",
+    "BMI"
+  ],
+  "positive_label": "Yes (Diabetic)",
+  "negative_label": "No (Non-Diabetic)",
+  "imputer_medians": {
+    "Glucose": 121.0,
+    "BMI": 32.5,
+    "Age": 31.0,
+    "DiabetesPedigreeFunction": 0.361
+  },
+  "scaler_params": null,
+  "threshold": 0.5,
+  "selected_model": "xgboost",
+  "artifact_file": "diabetes_model.json",
+  "artifact_format": "xgboost_json",
+  "explainability_method": "Exact TreeSHAP (XGBoost native pred_contribs)",
+  "cv_comparison": {
+    "logistic_regression": {
+      "roc_auc_mean": 0.766,
+      "roc_auc_std": 0.0044,
+      "pr_auc_mean": 0.7401,
+      "f1_mean": 0.6954,
+      "precision_mean": 0.6983,
+      "recall_mean": 0.6927,
+      "accuracy_mean": 0.6971,
+      "brier_mean": 0.1973
+    },
+    "random_forest": {
+      "roc_auc_mean": 0.8024,
+      "roc_auc_std": 0.0049,
+      "pr_auc_mean": 0.7791,
+      "f1_mean": 0.7388,
+      "precision_mean": 0.7187,
+      "recall_mean": 0.7601,
+      "accuracy_mean": 0.7317,
+      "brier_mean": 0.1808
+    },
+    "xgboost": {
+      "roc_auc_mean": 0.8071,
+      "roc_auc_std": 0.0042,
+      "pr_auc_mean": 0.7861,
+      "f1_mean": 0.7406,
+      "precision_mean": 0.7201,
+      "recall_mean": 0.7625,
+      "accuracy_mean": 0.7334,
+      "brier_mean": 0.1786
+    },
+    "lightgbm": {
+      "roc_auc_mean": 0.8063,
+      "roc_auc_std": 0.0043,
+      "pr_auc_mean": 0.7844,
+      "f1_mean": 0.74,
+      "precision_mean": 0.7201,
+      "recall_mean": 0.7612,
+      "accuracy_mean": 0.733,
+      "brier_mean": 0.179
+    }
+  },
+  "test_metrics": {
+    "roc_auc": 0.809,
+    "pr_auc": 0.7891,
+    "f1": 0.7418,
+    "precision": 0.7236,
+    "recall": 0.761,
+    "accuracy": 0.7356,
+    "brier_score": 0.178,
+    "confusion_matrix": {
+      "tn": 3557,
+      "fp": 1451,
+      "fn": 1193,
+      "tp": 3799
+    },
+    "roc_curve": {
+      "fpr": [
+        0.0,
+        0.0158,
+        0.0341,
+        0.0509,
+        0.0699,
+        0.0887,
+        0.113,
+        0.1372,
+        0.1597,
+        0.1837,
+        0.2095,
+        0.2344,
+        0.258,
+        0.2857,
+        0.3181,
+        0.349,
+        0.3884,
+        0.4261,
+        0.4599,
+        0.5036,
+        0.5525,
+        0.6266,
+        0.7003,
+        0.8151,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.122,
+        0.2171,
+        0.2981,
+        0.3806,
+        0.4401,
+        0.49,
+        0.5371,
+        0.5779,
+        0.6194,
+        0.6585,
+        0.6941,
+        0.7248,
+        0.7578,
+        0.7857,
+        0.8119,
+        0.8379,
+        0.8628,
+        0.884,
+        0.9073,
+        0.9301,
+        0.9507,
+        0.9696,
+        0.986,
+        1.0
+      ]
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "Glucose",
+      "importance": 0.4596
+    },
+    {
+      "feature": "Age",
+      "importance": 0.3366
+    },
+    {
+      "feature": "BMI",
+      "importance": 0.1518
+    },
+    {
+      "feature": "DiabetesPedigreeFunction",
+      "importance": 0.052
+    }
+  ],
+  "trained_at_utc": "2026-12-29T07:41:42.508446+00:00",
+  "environment": {
+    "python": "3.11.9",
+    "scikit_learn": "1.4.2",
+    "xgboost": "3.2.0",
+    "lightgbm": "4.6.0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3"
+  }
+}
