@@ -57,7 +57,7 @@
           </div>
 
           <div>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+            <div class="result-hero-badges" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
               <span class="badge {% if is_positive %}badge-danger{% else %}badge-success{% endif %}">
                 <span class="status-dot"></span> {{ result }}
               </span>
@@ -163,7 +163,7 @@
       {% endif %}
 
       <!-- Actions Bar -->
-      <div class="no-print" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding-top: 6px;">
+      <div class="no-print result-actions">
         <a href="/dashboard" class="btn btn-primary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
         {% if prediction_id %}
         <a href="/api/v1/export/pdf/{{ prediction_id }}" class="btn btn-secondary">

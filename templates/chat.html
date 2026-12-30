@@ -19,7 +19,7 @@
 <body class="chat-shell">
   <!-- Topbar -->
   <header class="topbar">
-    <div style="height: 100%; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+    <div class="chat-topbar-inner">
       <div style="display: flex; align-items: center; gap: 12px;">
         <button type="button" class="icon-btn mobile-menu-btn" id="chatSidebarToggle" aria-label="Toggle sidebar">
           <i class="fas fa-bars"></i>
@@ -47,6 +47,8 @@
       </div>
     </div>
   </header>
+
+  <div class="chat-overlay" id="chatOverlay"></div>
 
   <div class="chat-body">
     <!-- Left Sidebar -->
@@ -112,6 +114,11 @@
     const sendSpinner = document.getElementById('sendSpinner');
     const historyList = document.getElementById('chatHistoryList');
     const chatSidebar = document.getElementById('chatSidebar');
+    const chatOverlay = document.getElementById('chatOverlay');
+    const closeChatDrawer = () => {
+      chatSidebar.classList.remove('open');
+      chatOverlay.classList.remove('open');
+    };
 
     let savedSessions = [];
     let currentChatId = `chat_${Date.now()}`;
@@ -669,7 +676,7 @@
       currentChatId = sessionId;
       editingSessionId = null;
       renderHistoryList();
-      chatSidebar.classList.remove('open');
+      closeChatDrawer();
       chatBox.innerHTML = '<div class="empty-state"><span class="spinner"></span></div>';
       try {
         const res = await fetch(`/api/v1/chat/history?session_id=${encodeURIComponent(sessionId)}`, { credentials: 'same-origin' });
@@ -748,7 +755,11 @@
     // Event bindings
     sendBtn.addEventListener('click', sendMessage);
     document.getElementById('newChatBtn').addEventListener('click', startNewChat);
-    document.getElementById('chatSidebarToggle').addEventListener('click', () => chatSidebar.classList.toggle('open'));
+    document.getElementById('chatSidebarToggle').addEventListener('click', () => {
+      chatSidebar.classList.toggle('open');
+      chatOverlay.classList.toggle('open');
+    });
+    chatOverlay.addEventListener('click', closeChatDrawer);
 
     userInput.addEventListener('input', () => {
       userInput.style.height = 'auto';
@@ -764,7 +775,7 @@
     document.addEventListener('click', (e) => {
       if (e.target.classList.contains('chat-prompt-btn') || e.target.classList.contains('quick-chip')) {
         userInput.value = e.target.textContent;
-        chatSidebar.classList.remove('open');
+        closeChatDrawer();
         sendMessage();
       }
     });

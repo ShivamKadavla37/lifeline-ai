@@ -203,7 +203,7 @@
                     <span>Educational risk estimate only — does not replace formal cognitive testing or neurological evaluation.</span>
                   </div>
 
-                  <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;">
+                  <div class="form-actions">
                     <button type="reset" class="btn btn-secondary">Reset</button>
                     <button type="submit" class="btn btn-primary btn-lg">
                       <i class="fas fa-wand-magic-sparkles"></i> Run Alzheimer’s Assessment
@@ -308,7 +308,7 @@
                     <span>Note: You can also auto-fill these values from a PDF, TXT, or CSV lab report inside <a href="#upload" onclick="activateSection('upload'); history.replaceState(null, '', '#upload'); return false;" style="font-weight: 700; text-decoration: underline;">Upload Report</a>.</span>
                   </div>
 
-                  <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;">
+                  <div class="form-actions">
                     <button type="reset" class="btn btn-secondary" onclick="setTimeout(calculateBMIDiabetes, 0)">Reset</button>
                     <button type="submit" class="btn btn-primary btn-lg">
                       <i class="fas fa-wand-magic-sparkles"></i> Run Diabetes Assessment
@@ -439,7 +439,7 @@
                     </div>
                   </div>
 
-                  <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;">
+                  <div class="form-actions">
                     <button type="reset" class="btn btn-secondary" onclick="setTimeout(calculateBMICancer, 0)">Reset</button>
                     <button type="submit" class="btn btn-primary btn-lg">
                       <i class="fas fa-wand-magic-sparkles"></i> Run Cancer Assessment
@@ -554,7 +554,7 @@
                   <div class="card-title">Test Confusion Matrix</div>
                   <div class="card-subtitle">Threshold = 0.50 on held-out split</div>
                 </div>
-                <select class="select" id="cmDiseaseSelect" style="width: 148px; height: 34px; font-size: 12.5px;">
+                <select class="select cm-select" id="cmDiseaseSelect">
                   <option value="cancer">Cancer</option>
                   <option value="diabetes">Diabetes</option>
                   <option value="alzheimers">Alzheimer’s</option>
@@ -583,7 +583,7 @@
                   <button type="button" class="filter-pill" data-disease="diabetes">Diabetes</button>
                   <button type="button" class="filter-pill" data-disease="cancer">Cancer</button>
                 </div>
-                <div class="input-wrap" style="width: 210px;">
+                <div class="input-wrap history-search-wrap">
                   <i class="fas fa-search input-icon-left" style="font-size: 12px;"></i>
                   <input class="input has-left" id="historySearch" placeholder="Search result or ID..." style="height: 32px; font-size: 12.5px;">
                 </div>

@@ -47,7 +47,7 @@
         <div id="userActions" class="dropdown hidden">
           <button type="button" class="user-pill" data-dropdown-toggle>
             <span class="avatar" id="navAvatar">U</span>
-            <span id="navUsername">Account</span>
+            <span id="navUsername" class="hide-xs">Account</span>
             <i class="fas fa-chevron-down" style="font-size: 10px; color: var(--text-muted);"></i>
           </button>
           <div class="dropdown-panel">
@@ -68,7 +68,7 @@
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="badge badge-accent">
+        <span class="badge badge-accent hero-badge">
           <span class="status-dot"></span>
           XGBoost + Exact TreeSHAP · Educational Screening Platform
         </span>
@@ -144,7 +144,7 @@
           </div>
         </div>
 
-        <div style="padding: 14px 24px; border-top: 1px solid var(--border-subtle); background: var(--bg-subtle); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12.5px; color: var(--text-muted);">
+        <div class="benchmark-card-footer">
           <span id="heroBackendInfo" class="mono">DB: sqlite · API: /api/v1</span>
           <a href="/api/v1/models/metrics" target="_blank" style="color: var(--accent); font-weight: 600;">
             metrics.json <i class="fas fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
