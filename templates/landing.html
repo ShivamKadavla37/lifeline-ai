@@ -78,9 +78,9 @@
         </h1>
 
         <p class="hero-desc">
-          Evaluate Alzheimer’s, Diabetes, and Cancer risk signals using reproducible machine learning
-          pipelines, per-feature TreeSHAP explanations, parsed PDF/CSV lab reports, and persisted
-          health analytics — all backed by real held-out test metrics.
+          Evaluate Alzheimer’s, Diabetes, and Cancer risk signals using reproducible ML pipelines,
+          real-time TreeSHAP explanations, parsed PDF/CSV lab reports, and persisted health
+          analytics — all backed by verified held-out test metrics.
         </p>
 
         <div class="hero-cta">
@@ -94,53 +94,113 @@
 
         <div class="hero-metrics-strip">
           <div class="hero-metric">
-            <div class="hero-metric-val" id="heroTotalRows">125,783</div>
-            <div class="hero-metric-lbl">Total Dataset Rows</div>
+            <div class="hero-metric-val" id="heroTotalRows" data-count-target="125783">125,783</div>
+            <div class="hero-metric-lbl">Dataset Rows</div>
           </div>
           <div class="hero-metric">
-            <div class="hero-metric-val" id="heroBestAuc">0.966</div>
-            <div class="hero-metric-lbl">Top Held-Out AUC</div>
+            <div class="hero-metric-val" id="heroBestAuc" data-decimal="3" data-count-target="0.966">0.966</div>
+            <div class="hero-metric-lbl">Top Test AUC</div>
           </div>
           <div class="hero-metric">
             <div class="hero-metric-val">3</div>
-            <div class="hero-metric-lbl">Portable JSON Models</div>
+            <div class="hero-metric-lbl">JSON Models</div>
           </div>
         </div>
       </div>
 
-      <!-- Live Model Performance Card -->
-      <aside class="benchmark-card" aria-label="Live Model Benchmarks">
+      <!-- Interactive Live Showcase Card (3 Tabs) -->
+      <aside class="benchmark-card" aria-label="Interactive Product Preview">
         <div class="card-header">
           <div>
-            <div class="card-title"><i class="fas fa-gauge-high" style="color: var(--accent);"></i> Live Model Benchmarks</div>
-            <div class="card-subtitle">Held-out 20% stratified test split (5-fold CV selected)</div>
+            <div class="card-title"><i class="fas fa-gauge-high" style="color: var(--accent);"></i> Live System Preview</div>
+            <div class="card-subtitle">Real model metrics, TreeSHAP waterfall &amp; health probe</div>
           </div>
           <span class="badge badge-success" id="heroHealthBadge">
             <span class="status-dot"></span> Ready
           </span>
         </div>
 
-        <div class="card-body" id="heroBenchmarkRows">
-          <div class="benchmark-row">
-            <div class="benchmark-row-top">
-              <strong>Cancer Screening</strong>
-              <span class="mono" style="font-weight: 700; color: var(--accent);">Loading...</span>
+        <div class="hero-tabs" role="tablist" aria-label="Preview mode">
+          <button type="button" class="hero-tab-btn active" role="tab" aria-selected="true" data-hero-tab="benchmarks">Benchmarks</button>
+          <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="treeshap">TreeSHAP</button>
+          <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="liveapi">Live API</button>
+        </div>
+
+        <div class="card-body">
+          <!-- Tab 1: Live ROC-AUC Benchmarks -->
+          <div class="hero-tab-panel active" id="panel-benchmarks">
+            <div id="heroBenchmarkRows">
+              <div class="benchmark-row">
+                <div class="benchmark-row-top">
+                  <strong>Cancer Screening</strong>
+                  <span class="mono" style="font-weight: 700; color: var(--accent);">Loading...</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div>
+              </div>
+              <div class="benchmark-row">
+                <div class="benchmark-row-top">
+                  <strong>Diabetes Screening</strong>
+                  <span class="mono" style="font-weight: 700; color: var(--info);">Loading...</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill info" style="width: 0%;"></div></div>
+              </div>
+              <div class="benchmark-row">
+                <div class="benchmark-row-top">
+                  <strong>Alzheimer’s Screening</strong>
+                  <span class="mono" style="font-weight: 700; color: var(--warning-solid);">Loading...</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill warning" style="width: 0%;"></div></div>
+              </div>
             </div>
-            <div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div>
           </div>
-          <div class="benchmark-row">
-            <div class="benchmark-row-top">
-              <strong>Diabetes Screening</strong>
-              <span class="mono" style="font-weight: 700; color: var(--info);">Loading...</span>
+
+          <!-- Tab 2: Real Sample Diabetes TreeSHAP Output -->
+          <div class="hero-tab-panel" id="panel-treeshap">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;">
+              <div>
+                <div style="font-weight: 700; font-size: 13.5px;">Diabetes Sample · <span class="mono" style="color: var(--danger);">61.28%</span></div>
+                <div style="font-size: 11.5px; color: var(--text-muted);">Age 48 · Glucose 142 · BMI 22.4 · DPF 0.2</div>
+              </div>
+              <span class="badge badge-danger" style="font-size: 11px;">Exact TreeSHAP</span>
             </div>
-            <div class="bar-track"><div class="bar-fill info" style="width: 0%;"></div></div>
+
+            <div class="mini-shap-row">
+              <span style="font-weight: 600;">Glucose (142)</span>
+              <div class="shap-track"><div class="shap-half-left"></div><div class="shap-axis"></div><div class="shap-half-right"><div class="shap-bar pos" style="width: 100%;"></div></div></div>
+              <span class="shap-val" style="color: var(--danger);">+0.6650</span>
+            </div>
+            <div class="mini-shap-row">
+              <span style="font-weight: 600;">Age (48 yrs)</span>
+              <div class="shap-track"><div class="shap-half-left"></div><div class="shap-axis"></div><div class="shap-half-right"><div class="shap-bar pos" style="width: 91%;"></div></div></div>
+              <span class="shap-val" style="color: var(--danger);">+0.6058</span>
+            </div>
+            <div class="mini-shap-row">
+              <span style="font-weight: 600;">BMI (22.4)</span>
+              <div class="shap-track"><div class="shap-half-left"><div class="shap-bar neg" style="width: 75%;"></div></div><div class="shap-axis"></div><div class="shap-half-right"></div></div>
+              <span class="shap-val" style="color: var(--info);">-0.4981</span>
+            </div>
+            <div class="mini-shap-row">
+              <span style="font-weight: 600;">DPF (0.2)</span>
+              <div class="shap-track"><div class="shap-half-left"><div class="shap-bar neg" style="width: 46%;"></div></div><div class="shap-axis"></div><div class="shap-half-right"></div></div>
+              <span class="shap-val" style="color: var(--info);">-0.3072</span>
+            </div>
+
+            <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 10px;">
+              Red increases predicted log-odds; blue lowers it. Generated by <code class="mono">xgboost.Booster.predict(pred_contribs=True)</code>.
+            </p>
           </div>
-          <div class="benchmark-row">
-            <div class="benchmark-row-top">
-              <strong>Alzheimer’s Screening</strong>
-              <span class="mono" style="font-weight: 700; color: var(--warning-solid);">Loading...</span>
+
+          <!-- Tab 3: Live /health Terminal Readout -->
+          <div class="hero-tab-panel" id="panel-liveapi">
+            <div class="api-terminal">
+              <div class="api-terminal-bar">
+                <span>GET /health</span>
+                <span style="color: #34d399;">HTTP 200 OK</span>
+              </div>
+              <code id="heroHealthJson">{
+  "status": "loading..."
+}</code>
             </div>
-            <div class="bar-track"><div class="bar-fill warning" style="width: 0%;"></div></div>
           </div>
         </div>
 
@@ -154,32 +214,72 @@
     </div>
   </section>
 
-  <!-- Screening Modules -->
+  <!-- Tech Stack Trust Strip -->
+  <div class="trust-strip">
+    <div class="container trust-inner">
+      <span class="trust-label">Powered By</span>
+      <span class="trust-item"><i class="fas fa-bolt"></i> FastAPI</span>
+      <span class="trust-item"><i class="fas fa-sitemap"></i> XGBoost 3.2</span>
+      <span class="trust-item"><i class="fas fa-sliders"></i> Native TreeSHAP</span>
+      <span class="trust-item"><i class="fas fa-database"></i> SQLAlchemy 2.0</span>
+      <span class="trust-item"><i class="fas fa-file-pdf"></i> ReportLab PDF</span>
+      <span class="trust-item"><i class="fas fa-comments"></i> OpenRouter AI</span>
+      <span class="trust-item"><i class="fas fa-vial-circle-check"></i> 10/10 pytest</span>
+    </div>
+  </div>
+
+  <!-- Asymmetric Bento Showcase & Screening Modules -->
   <section id="modules" class="section">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head reveal">
         <span class="badge badge-info">Screening Modules</span>
         <h2>Three validated tabular risk models</h2>
         <p>Every prediction returns a calibrated probability, exact TreeSHAP feature contributions, and a downloadable PDF summary.</p>
       </div>
 
-      <div class="grid-3 modules-grid">
-        <a href="/dashboard#alzheimers" class="card card-hover card-pad module-card" style="display: flex; flex-direction: column;">
-          <div class="module-icon blue"><i class="fas fa-brain"></i></div>
-          <h3 style="font-size: 18px; margin-bottom: 8px;">Alzheimer’s Risk</h3>
+      <div class="bento-grid modules-grid">
+        <!-- Featured Visual Artwork Bento Tile -->
+        <div class="bento-feature reveal">
+          <img src="/static/hero-dna.svg" alt="Sculptural translucent DNA double helix" class="bento-feature-img">
+          <div class="bento-feature-scrim"></div>
+          <div class="bento-feature-content">
+            <div>
+              <span class="badge bento-feature-badge">
+                <i class="fas fa-shield-halved"></i> Portable JSON · Zero Pickle Warnings
+              </span>
+              <h3>Explainable Clinical Intelligence</h3>
+              <p>
+                5-fold stratified cross-validation compares Logistic Regression, Random Forest, XGBoost, and
+                LightGBM — exporting only portable JSON models with zero data leakage.
+              </p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <a href="/dashboard#analytics" class="btn btn-primary btn-sm">
+                <i class="fas fa-chart-line"></i> Explore Analytics
+              </a>
+              <a href="/docs" target="_blank" class="btn btn-secondary btn-sm" style="background: rgba(255,255,255,0.12); color: #ffffff; border-color: rgba(255,255,255,0.28);">
+                <i class="fas fa-code"></i> Swagger API
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <a href="/dashboard#cancer" class="card card-hover card-pad module-card spotlight-card reveal" style="display: flex; flex-direction: column;">
+          <div class="module-icon red"><i class="fas fa-microscope"></i></div>
+          <h3 style="font-size: 18px; margin-bottom: 8px;">Cancer Risk</h3>
           <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; flex: 1;">
-            Screens using age, cognitive test score, family history, and APOE-ε4 genetic allele status.
+            8-factor screening covering age, gender, BMI, smoking, genetic risk, activity, alcohol, and history.
           </p>
           <div class="module-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
-            <span class="badge mono" id="modAlzAuc">AUC 0.800</span>
-            <span class="badge mono" id="modAlzRows">74,283 rows</span>
+            <span class="badge mono" id="modCancerAuc">AUC 0.966</span>
+            <span class="badge mono" id="modCancerRows">1,500 rows</span>
           </div>
           <span class="module-cta" style="font-size: 13px; font-weight: 600; color: var(--accent);">
             Run assessment <i class="fas fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
           </span>
         </a>
 
-        <a href="/dashboard#diabetes" class="card card-hover card-pad module-card" style="display: flex; flex-direction: column;">
+        <a href="/dashboard#diabetes" class="card card-hover card-pad module-card spotlight-card reveal" style="display: flex; flex-direction: column;">
           <div class="module-icon amber"><i class="fas fa-droplet"></i></div>
           <h3 style="font-size: 18px; margin-bottom: 8px;">Diabetes Risk</h3>
           <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; flex: 1;">
@@ -194,18 +294,33 @@
           </span>
         </a>
 
-        <a href="/dashboard#cancer" class="card card-hover card-pad module-card" style="display: flex; flex-direction: column;">
-          <div class="module-icon red"><i class="fas fa-microscope"></i></div>
-          <h3 style="font-size: 18px; margin-bottom: 8px;">Cancer Risk</h3>
+        <a href="/dashboard#alzheimers" class="card card-hover card-pad module-card spotlight-card reveal" style="display: flex; flex-direction: column;">
+          <div class="module-icon blue"><i class="fas fa-brain"></i></div>
+          <h3 style="font-size: 18px; margin-bottom: 8px;">Alzheimer’s Risk</h3>
           <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; flex: 1;">
-            8-factor screening covering age, gender, BMI, smoking, genetic risk, activity, alcohol, and history.
+            Screens using age, cognitive test score, family history, and APOE-ε4 genetic allele status.
           </p>
           <div class="module-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
-            <span class="badge mono" id="modCancerAuc">AUC 0.966</span>
-            <span class="badge mono" id="modCancerRows">1,500 rows</span>
+            <span class="badge mono" id="modAlzAuc">AUC 0.800</span>
+            <span class="badge mono" id="modAlzRows">74,283 rows</span>
           </div>
           <span class="module-cta" style="font-size: 13px; font-weight: 600; color: var(--accent);">
             Run assessment <i class="fas fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
+          </span>
+        </a>
+
+        <a href="/chat" class="card card-hover card-pad module-card spotlight-card reveal" style="display: flex; flex-direction: column;">
+          <div class="module-icon teal"><i class="fas fa-robot"></i></div>
+          <h3 style="font-size: 18px; margin-bottom: 8px;">MediAssist AI Chat</h3>
+          <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; flex: 1;">
+            Server-side OpenRouter medical Q&amp;A proxy with XSS-safe Markdown rendering and DB-backed chat rename/delete.
+          </p>
+          <div class="module-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
+            <span class="badge badge-accent mono">Safe Markdown</span>
+            <span class="badge mono">DB Sessions</span>
+          </div>
+          <span class="module-cta" style="font-size: 13px; font-weight: 600; color: var(--accent);">
+            Start conversation <i class="fas fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
           </span>
         </a>
       </div>
@@ -215,14 +330,14 @@
   <!-- Engineering Pipeline -->
   <section id="pipeline" class="section section-alt">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head reveal">
         <span class="badge badge-accent">System Architecture</span>
         <h2>Built end-to-end like a real health-tech product</h2>
-        <p>No hardcoded secrets, no stale pickle warnings, and no fake metrics — every layer runs locally and transparently.</p>
+        <p>No hardcoded secrets, no stale pickle warnings, and no fake metrics — every layer runs cleanly and transparently.</p>
       </div>
 
       <div class="grid-4 pipeline-grid">
-        <div class="card card-pad pipeline-card" style="background: var(--bg-subtle);">
+        <div class="card card-pad pipeline-card spotlight-card reveal" style="background: var(--bg-subtle);">
           <div class="step-num">STEP 01</div>
           <h3 style="font-size: 15.5px; margin-bottom: 6px;">Input or Report Upload</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -230,7 +345,7 @@
           </p>
         </div>
 
-        <div class="card card-pad pipeline-card" style="background: var(--bg-subtle);">
+        <div class="card card-pad pipeline-card spotlight-card reveal" style="background: var(--bg-subtle);">
           <div class="step-num">STEP 02</div>
           <h3 style="font-size: 15.5px; margin-bottom: 6px;">Portable XGBoost Inference</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -238,7 +353,7 @@
           </p>
         </div>
 
-        <div class="card card-pad pipeline-card" style="background: var(--bg-subtle);">
+        <div class="card card-pad pipeline-card spotlight-card reveal" style="background: var(--bg-subtle);">
           <div class="step-num">STEP 03</div>
           <h3 style="font-size: 15.5px; margin-bottom: 6px;">TreeSHAP + AI Guidance</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -246,7 +361,7 @@
           </p>
         </div>
 
-        <div class="card card-pad pipeline-card" style="background: var(--bg-subtle);">
+        <div class="card card-pad pipeline-card spotlight-card reveal" style="background: var(--bg-subtle);">
           <div class="step-num">STEP 04</div>
           <h3 style="font-size: 15.5px; margin-bottom: 6px;">Persist, Compare &amp; Export</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -260,8 +375,8 @@
   <!-- Transparency & Disclaimer -->
   <section id="transparency" class="section">
     <div class="container">
-      <div class="grid-3 transparency-grid">
-        <div class="card card-pad transparency-item">
+      <div class="grid-3 transparency-grid reveal">
+        <div class="card card-pad transparency-item spotlight-card">
           <div class="module-icon teal"><i class="fas fa-shield-halved"></i></div>
           <h3 style="font-size: 16px; margin-bottom: 6px;">Security First</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -270,7 +385,7 @@
           </p>
         </div>
 
-        <div class="card card-pad transparency-item">
+        <div class="card card-pad transparency-item spotlight-card">
           <div class="module-icon blue"><i class="fas fa-database"></i></div>
           <h3 style="font-size: 16px; margin-bottom: 6px;">Dataset Transparency</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -279,7 +394,7 @@
           </p>
         </div>
 
-        <div class="card card-pad transparency-item">
+        <div class="card card-pad transparency-item spotlight-card">
           <div class="module-icon amber"><i class="fas fa-notes-medical"></i></div>
           <h3 style="font-size: 16px; margin-bottom: 6px;">Medical Disclaimer</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -310,6 +425,63 @@
   </footer>
 
   <script>
+    // Interactive Hero Showcase Tabs
+    document.querySelectorAll('[data-hero-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-hero-tab');
+        document.querySelectorAll('[data-hero-tab]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('.hero-tab-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `panel-${key}`);
+        });
+      });
+    });
+
+    // Subtle cursor spotlight glow on bento/module cards
+    document.querySelectorAll('.spotlight-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // Scroll reveal animation (with reduced-motion check)
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
+    } else {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach((el) => obs.observe(el));
+    }
+
+    function animateValue(el, target, decimals) {
+      if (!el || prefersReduced) {
+        if (el) el.textContent = decimals ? target.toFixed(decimals) : Math.round(target).toLocaleString();
+        return;
+      }
+      const duration = 850;
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = target * eased;
+        el.textContent = decimals ? cur.toFixed(decimals) : Math.round(cur).toLocaleString();
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
     (async function hydrateLanding() {
       // Session state
       const session = await window.LifeLineUI.fetchSession();
@@ -342,6 +514,7 @@
           const dbText = health.database_backend || 'sqlite';
           const llmText = health.llm_configured ? `${health.llm_provider} live` : 'LLM fallback';
           document.getElementById('heroBackendInfo').textContent = `DB: ${dbText} · ${llmText}`;
+          document.getElementById('heroHealthJson').textContent = JSON.stringify(health, null, 2);
           const badge = document.getElementById('heroHealthBadge');
           badge.className = health.status === 'ok' ? 'badge badge-success' : 'badge badge-warning';
           badge.innerHTML = `<span class="status-dot"></span> ${health.status === 'ok' ? 'All Ready' : 'Degraded'}`;
@@ -393,8 +566,11 @@
             track.className = 'bar-track';
             const fill = document.createElement('div');
             fill.className = `bar-fill ${entry.cls}`.trim();
-            fill.style.width = `${Math.round(auc * 100)}%`;
+            fill.style.width = '0%';
             track.appendChild(fill);
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => { fill.style.width = `${Math.round(auc * 100)}%`; });
+            });
 
             const metaLine = document.createElement('div');
             metaLine.className = 'benchmark-row-meta';
@@ -404,8 +580,8 @@
             wrap.appendChild(row);
           });
 
-          if (totalRows > 0) document.getElementById('heroTotalRows').textContent = totalRows.toLocaleString();
-          if (maxAuc > 0) document.getElementById('heroBestAuc').textContent = maxAuc.toFixed(3);
+          if (totalRows > 0) animateValue(document.getElementById('heroTotalRows'), totalRows, 0);
+          if (maxAuc > 0) animateValue(document.getElementById('heroBestAuc'), maxAuc, 3);
         }
       } catch (err) {
         console.warn('Landing metrics hydration skipped:', err);
