@@ -407,20 +407,71 @@
   </section>
 
   <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="brand" style="font-size: 15px;">
-        <span class="brand-mark" style="width: 28px; height: 28px; font-size: 12px;"><i class="fas fa-dna"></i></span>
-        <span>LifeLine<span class="brand-accent"> AI</span></span>
+  <footer class="site-footer pro-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="/" class="brand" style="font-size: 16.5px;">
+            <span class="brand-mark" style="width: 32px; height: 32px; font-size: 14px;"><i class="fas fa-dna"></i></span>
+            <span>LifeLine<span class="brand-accent"> AI</span></span>
+          </a>
+          <p class="footer-tagline">
+            Explainable health risk screening powered by portable XGBoost models, native TreeSHAP attributions, and server-side AI guidance.
+          </p>
+          <div class="footer-meta-row">
+            <a href="/health" target="_blank" class="footer-status-pill" id="footerStatusPill">
+              <span class="status-dot"></span>
+              <span id="footerStatusText">Checking status...</span>
+            </a>
+            <a href="https://github.com/ShivamKadavla37/lifeline-ai" target="_blank" rel="noopener noreferrer" class="icon-btn footer-social" aria-label="GitHub repository" title="GitHub">
+              <i class="fab fa-github"></i>
+            </a>
+            <a href="/docs" target="_blank" class="icon-btn footer-social" aria-label="Swagger API docs" title="API Docs">
+              <i class="fas fa-code"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/dashboard#analytics">Health Analytics</a></li>
+            <li><a href="/dashboard#upload">Upload Report</a></li>
+            <li><a href="/chat">MediAssist AI Chat</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Models</h4>
+          <ul>
+            <li><a href="/dashboard#cancer">Cancer Risk</a></li>
+            <li><a href="/dashboard#diabetes">Diabetes Risk</a></li>
+            <li><a href="/dashboard#alzheimers">Alzheimer’s Risk</a></li>
+            <li><a href="/dashboard#compare">Compare Results</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Developers</h4>
+          <ul>
+            <li><a href="/docs" target="_blank">Swagger API Docs</a></li>
+            <li><a href="/health" target="_blank">Health Probe</a></li>
+            <li><a href="/api/v1/models/metrics" target="_blank">Model Metrics JSON</a></li>
+            <li><a href="https://github.com/ShivamKadavla37/lifeline-ai" target="_blank" rel="noopener noreferrer">GitHub Source</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="footer-links">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/chat">AI Chat</a>
-        <a href="/docs" target="_blank">API Docs</a>
-        <a href="/health" target="_blank">Health</a>
-        <a href="/api/v1/models/metrics" target="_blank">Model Metrics</a>
+
+      <div class="footer-disclaimer">
+        <i class="fas fa-notes-medical"></i>
+        <span>Educational machine learning prototype trained on public/synthetic datasets — not a certified medical device or substitute for professional medical advice.</span>
       </div>
-      <span>Educational prototype · FastAPI + XGBoost + SQLAlchemy</span>
+
+      <div class="footer-bottom">
+        <span>© 2026 LifeLine AI · Built by Shivam Kadavla</span>
+        <span class="mono footer-stack">FastAPI · XGBoost · TreeSHAP · SQLAlchemy</span>
+      </div>
     </div>
   </footer>
 
@@ -518,6 +569,12 @@
           const badge = document.getElementById('heroHealthBadge');
           badge.className = health.status === 'ok' ? 'badge badge-success' : 'badge badge-warning';
           badge.innerHTML = `<span class="status-dot"></span> ${health.status === 'ok' ? 'All Ready' : 'Degraded'}`;
+          const fPill = document.getElementById('footerStatusPill');
+          const fText = document.getElementById('footerStatusText');
+          if (fPill && fText) {
+            fPill.className = health.status === 'ok' ? 'footer-status-pill ok' : 'footer-status-pill warn';
+            fText.textContent = health.status === 'ok' ? 'All systems operational' : 'Service degraded';
+          }
         }
 
         if (metricsRes.ok) {
