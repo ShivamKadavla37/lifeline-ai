@@ -16,7 +16,7 @@
   <script src="/static/ui.js"></script>
 </head>
 
-<body>
+<body class="page-landing">
   <!-- Sticky Navbar -->
   <header class="topbar">
     <div class="container topbar-inner">
@@ -67,14 +67,14 @@
   <!-- Hero Section -->
   <section class="hero">
     <div class="container hero-grid">
-      <div>
+      <div class="hero-copy">
         <span class="badge badge-accent hero-badge">
           <span class="status-dot"></span>
           XGBoost + Exact TreeSHAP · Educational Screening Platform
         </span>
 
         <h1 class="hero-title">
-          Clinical-grade risk screening with <span class="accent">transparent AI</span>.
+          Clinical-grade risk screening with <span class="accent hero-gradient-word">transparent AI</span>.
         </h1>
 
         <p class="hero-desc">
@@ -163,48 +163,48 @@
         <p>Every prediction returns a calibrated probability, exact TreeSHAP feature contributions, and a downloadable PDF summary.</p>
       </div>
 
-      <div class="grid-3">
-        <a href="/dashboard#alzheimers" class="card card-hover card-pad" style="display: flex; flex-direction: column;">
+      <div class="grid-3 modules-grid">
+        <a href="/dashboard#alzheimers" class="card card-hover card-pad module-card" style="display: flex; flex-direction: column;">
           <div class="module-icon blue"><i class="fas fa-brain"></i></div>
           <h3 style="font-size: 18px; margin-bottom: 8px;">Alzheimer’s Risk</h3>
           <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; flex: 1;">
             Screens using age, cognitive test score, family history, and APOE-ε4 genetic allele status.
           </p>
-          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
+          <div class="module-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
             <span class="badge mono" id="modAlzAuc">AUC 0.800</span>
             <span class="badge mono" id="modAlzRows">74,283 rows</span>
           </div>
-          <span style="font-size: 13px; font-weight: 600; color: var(--accent);">
+          <span class="module-cta" style="font-size: 13px; font-weight: 600; color: var(--accent);">
             Run assessment <i class="fas fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
           </span>
         </a>
 
-        <a href="/dashboard#diabetes" class="card card-hover card-pad" style="display: flex; flex-direction: column;">
+        <a href="/dashboard#diabetes" class="card card-hover card-pad module-card" style="display: flex; flex-direction: column;">
           <div class="module-icon amber"><i class="fas fa-droplet"></i></div>
           <h3 style="font-size: 18px; margin-bottom: 8px;">Diabetes Risk</h3>
           <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; flex: 1;">
             Screens using fasting glucose, age, auto-calculated BMI with WHO badge, and family pedigree function.
           </p>
-          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
+          <div class="module-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
             <span class="badge mono" id="modDiabAuc">AUC 0.809</span>
             <span class="badge mono" id="modDiabRows">50,000 rows</span>
           </div>
-          <span style="font-size: 13px; font-weight: 600; color: var(--accent);">
+          <span class="module-cta" style="font-size: 13px; font-weight: 600; color: var(--accent);">
             Run assessment <i class="fas fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
           </span>
         </a>
 
-        <a href="/dashboard#cancer" class="card card-hover card-pad" style="display: flex; flex-direction: column;">
+        <a href="/dashboard#cancer" class="card card-hover card-pad module-card" style="display: flex; flex-direction: column;">
           <div class="module-icon red"><i class="fas fa-microscope"></i></div>
           <h3 style="font-size: 18px; margin-bottom: 8px;">Cancer Risk</h3>
           <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; flex: 1;">
             8-factor screening covering age, gender, BMI, smoking, genetic risk, activity, alcohol, and history.
           </p>
-          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
+          <div class="module-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
             <span class="badge mono" id="modCancerAuc">AUC 0.966</span>
             <span class="badge mono" id="modCancerRows">1,500 rows</span>
           </div>
-          <span style="font-size: 13px; font-weight: 600; color: var(--accent);">
+          <span class="module-cta" style="font-size: 13px; font-weight: 600; color: var(--accent);">
             Run assessment <i class="fas fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
           </span>
         </a>
@@ -221,8 +221,8 @@
         <p>No hardcoded secrets, no stale pickle warnings, and no fake metrics — every layer runs locally and transparently.</p>
       </div>
 
-      <div class="grid-4">
-        <div class="card card-pad" style="background: var(--bg-subtle);">
+      <div class="grid-4 pipeline-grid">
+        <div class="card card-pad pipeline-card" style="background: var(--bg-subtle);">
           <div class="step-num">STEP 01</div>
           <h3 style="font-size: 15.5px; margin-bottom: 6px;">Input or Report Upload</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -230,7 +230,7 @@
           </p>
         </div>
 
-        <div class="card card-pad" style="background: var(--bg-subtle);">
+        <div class="card card-pad pipeline-card" style="background: var(--bg-subtle);">
           <div class="step-num">STEP 02</div>
           <h3 style="font-size: 15.5px; margin-bottom: 6px;">Portable XGBoost Inference</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -238,7 +238,7 @@
           </p>
         </div>
 
-        <div class="card card-pad" style="background: var(--bg-subtle);">
+        <div class="card card-pad pipeline-card" style="background: var(--bg-subtle);">
           <div class="step-num">STEP 03</div>
           <h3 style="font-size: 15.5px; margin-bottom: 6px;">TreeSHAP + AI Guidance</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -246,7 +246,7 @@
           </p>
         </div>
 
-        <div class="card card-pad" style="background: var(--bg-subtle);">
+        <div class="card card-pad pipeline-card" style="background: var(--bg-subtle);">
           <div class="step-num">STEP 04</div>
           <h3 style="font-size: 15.5px; margin-bottom: 6px;">Persist, Compare &amp; Export</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -260,8 +260,8 @@
   <!-- Transparency & Disclaimer -->
   <section id="transparency" class="section">
     <div class="container">
-      <div class="grid-3">
-        <div class="card card-pad">
+      <div class="grid-3 transparency-grid">
+        <div class="card card-pad transparency-item">
           <div class="module-icon teal"><i class="fas fa-shield-halved"></i></div>
           <h3 style="font-size: 16px; margin-bottom: 6px;">Security First</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -270,7 +270,7 @@
           </p>
         </div>
 
-        <div class="card card-pad">
+        <div class="card card-pad transparency-item">
           <div class="module-icon blue"><i class="fas fa-database"></i></div>
           <h3 style="font-size: 16px; margin-bottom: 6px;">Dataset Transparency</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
@@ -279,7 +279,7 @@
           </p>
         </div>
 
-        <div class="card card-pad">
+        <div class="card card-pad transparency-item">
           <div class="module-icon amber"><i class="fas fa-notes-medical"></i></div>
           <h3 style="font-size: 16px; margin-bottom: 6px;">Medical Disclaimer</h3>
           <p style="font-size: 13px; color: var(--text-secondary);">
