@@ -40,16 +40,16 @@ LifeLine AI is a full-stack health risk screening web application built with **F
 
 ```mermaid
 flowchart LR
-    U[Browser UI<br/>Jinja2 + Chart.js + Safe Markdown] --> API[FastAPI Backend<br/>app/main.py]
-    API --> AUTH[Auth Service<br/>scrypt + HttpOnly DB Sessions]
-    API --> ML[ML Service<br/>XGBoost JSON + Native TreeSHAP]
-    API --> REP[Report Service<br/>pypdf / pdfplumber / CSV]
-    API --> EXP[Export Service<br/>ReportLab PDF + Safe CSV]
-    API --> LLM[LLM Service<br/>OpenRouter Proxy]
-    AUTH --> DB[(SQLAlchemy 2.0<br/>SQLite / MySQL 9.4)]
-    ML --> MOD[(models/*.json)]
+    U["Browser UI - Jinja2, Chart.js, Safe Markdown"] --> API["FastAPI Backend - app/main.py"]
+    API --> AUTH["Auth Service - scrypt + DB Sessions"]
+    API --> ML["ML Service - XGBoost JSON + TreeSHAP"]
+    API --> REP["Report Service - pypdf, pdfplumber, CSV"]
+    API --> EXP["Export Service - ReportLab PDF + CSV"]
+    API --> LLM["LLM Service - OpenRouter Proxy"]
+    AUTH --> DB[("SQLAlchemy - SQLite / MySQL 9.4")]
+    ML --> MOD[("models/*.json")]
     API --> DB
-    LLM --> OR[OpenRouter API]
+    LLM --> OR["OpenRouter API"]
 ```
 
 ---
